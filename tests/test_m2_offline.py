@@ -163,6 +163,11 @@ def section(risks, accn, date):
     return RiskSection(f, rs, "\n".join(r.text for r in rs))
 
 
+@pytest.fixture(autouse=True)
+def no_shared_verdict_cache(monkeypatch, tmp_path):
+    monkeypatch.setattr(rc, "VERDICT_CACHE", tmp_path / "verdicts")
+
+
 @pytest.fixture
 def fake_company(monkeypatch):
     from core.tickers import Company
@@ -249,12 +254,13 @@ def test_summary_with_heading_styled_categories_is_skipped():
     assert risks[0].category == "Risks Related to Our Industry and Markets"
 
 
-def test_added_change_needs_no_filler_quote_but_must_be_new(fake_company, monkeypatch):
+def test_added_change_needs_no_filler_quote_but_must_be_new(fake_company, monkeypatch, tmp_path):
     monkeypatch.setattr(rc, "get_llm", lambda **kw: None)
     monkeypatch.setattr(rc, "structured", lambda llm, schema: stub_judge(
         "which has already reduced our sales", "Currency swings affect results.", change_type="added"))
     c = rc.graph.invoke({"tickers": ["EXM"]})["reports"][0]["changed"][0]
     assert c["quote_before"] == "" and c["problems"] == []  # filler "before" quote dropped
+    monkeypatch.setattr(rc, "VERDICT_CACHE", tmp_path / "second-run")
     monkeypatch.setattr(rc, "structured", lambda llm, schema: stub_judge(
         "could delay shipments, raise costs", "", change_type="added"))  # was already there last year
     r = rc.graph.invoke({"tickers": ["EXM"]})["reports"][0]
@@ -337,3 +343,18 @@ def test_eval_table_shows_crashed_judge_as_err_and_fails_crashed_code_checks(cap
     assert rf._verdict(table) is True and "summary_supported=err" in capsys.readouterr().out
     table["A"]["quotes_verbatim"] = None
     assert rf._verdict(table) is False
+
+
+def test_verdicts_are_cached_so_reruns_skip_judged_pairs(fake_company, monkeypatch, tmp_path):
+    monkeypatch.setattr(rc, "VERDICT_CACHE", tmp_path)
+    calls = []
+
+    def answer(messages):
+        calls.append(1)
+        return rc.JudgeBatch(verdicts=[rc.PairVerdict(pair_id="P2", same_risk=True, material=False, change_type="revised",
+                                                      summary="", quote_now="", quote_before="")])
+    monkeypatch.setattr(rc, "get_llm", lambda **kw: None)
+    monkeypatch.setattr(rc, "structured", lambda llm, schema: RunnableLambda(answer))
+    rc.graph.invoke({"tickers": ["EXM"]})
+    r = rc.graph.invoke({"tickers": ["EXM"]})["reports"][0]
+    assert len(calls) == 1 and r["counts"]["unjudged"] == 0

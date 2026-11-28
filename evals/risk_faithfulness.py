@@ -155,6 +155,9 @@ def _print_row(ticker: str, scores: dict, report: dict | None) -> None:
     c = (report or {}).get("counts", {})
     cells = "  ".join(f"{k}={'err' if scores[k] is None else format(scores[k], '.2f')}" for k in scores)
     print(f"{ticker:6} new={c.get('new', '?')} dropped={c.get('dropped', '?')} changed={c.get('changed', '?')}  {cells}")
+    for issue in (report or {}).get("issues", []):
+        if "not judged" in issue:
+            print(f"       {issue}")
 
 
 def _verdict(table: dict[str, dict]) -> bool:

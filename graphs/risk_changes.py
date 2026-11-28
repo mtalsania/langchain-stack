@@ -29,7 +29,9 @@ from __future__ import annotations
 
 import argparse
 import operator
+import os
 import re
+import threading
 import time
 from pathlib import Path
 from typing import Annotated, Literal, TypedDict
@@ -164,6 +166,43 @@ def fan_out_judges(state: CompanyState):
     return [Send("judge", {"batch": b, "company": state["company"]}) for b in batches(todo)]
 
 
+VERDICT_CACHE = Path(".cache/verdicts")
+
+
+def _verdict_key(p: dict) -> str:
+    import hashlib
+
+    # Pair ids (P1, P2...) can shift between runs, so the key is the prompt text without the id.
+    body = pair_prompt(p).split("\n", 1)[1]
+    return hashlib.sha256((JUDGE_SYSTEM + body).encode()).hexdigest()[:32]
+
+
+def _cached_verdict(p: dict) -> dict | None:
+    path = VERDICT_CACHE / f"{_verdict_key(p)}.json"
+    if not path.exists():
+        return None
+    import json
+
+    try:
+        return {**json.loads(path.read_text()), "pair_id": p["id"]}
+    except (OSError, ValueError):  # half-written by a parallel branch: just judge it again
+        return None
+
+
+def _save_verdicts(pairs: list[dict], verdicts: list[dict]) -> None:
+    import json
+
+    by_id = {v["pair_id"]: v for v in verdicts}
+    VERDICT_CACHE.mkdir(parents=True, exist_ok=True)
+    for p in pairs:
+        if p["id"] in by_id:
+            # Write then rename, so a parallel branch never reads a half-written file.
+            path = VERDICT_CACHE / f"{_verdict_key(p)}.json"
+            tmp = path.with_suffix(f".{os.getpid()}.{threading.get_ident()}.tmp")
+            tmp.write_text(json.dumps(by_id[p["id"]]))
+            os.replace(tmp, path)
+
+
 def judge(state: CompanyState) -> dict:
     co = state["company"]
     # Small model first. If it fails (e.g. its 200K tokens/day Groq cap is used up), the large
@@ -191,18 +230,25 @@ def judge(state: CompanyState) -> dict:
             time.sleep(secs + 1)
             return ask(pairs)
 
-    verdicts: list[dict] = []
-    try:
-        verdicts = ask_retrying(state["batch"])
-    except Exception:
-        pass  # fall through to one pair at a time below
+    # Verdicts are cached on disk by the exact prompt, so a rerun only pays for pairs that
+    # failed last time. Free-tier daily caps make this the difference between one run and many.
+    verdicts = [v for p in state["batch"] if (v := _cached_verdict(p))]
+    todo = [p for p in state["batch"] if p["id"] not in {v["pair_id"] for v in verdicts}]
+    if todo:
+        try:
+            fresh = ask_retrying(todo)
+            _save_verdicts(todo, fresh)
+            verdicts += fresh
+        except Exception:
+            pass  # fall through to one pair at a time below
     got = {v["pair_id"] for v in verdicts}
     for p in state["batch"]:  # skipped by the model, or the whole batch failed: one pair per call
         if p["id"] in got:
             continue
         try:
-            verdicts += [v for v in ask_retrying([p]) if v["pair_id"] == p["id"]][:1] or \
-                [{"pair_id": p["id"], "error": "no verdict returned"}]
+            one = [v for v in ask_retrying([p]) if v["pair_id"] == p["id"]][:1]
+            _save_verdicts([p], one)
+            verdicts += one or [{"pair_id": p["id"], "error": "no verdict returned"}]
         except Exception as e:
             verdicts.append({"pair_id": p["id"], "error": str(e)[:200]})
     return {"verdicts": verdicts}
