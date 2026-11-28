@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -226,6 +227,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", help="folder to save each company's markdown report")
     args = ap.parse_args(argv)
     tickers = [t.upper() for t in args.tickers]
+    bad = [t for t in tickers if not re.fullmatch(r"[A-Z][A-Z0-9.\-]{0,9}", t)]
+    if bad:  # e.g. "-- judge" (with a space) turns "judge" and "--out" into tickers
+        ap.error(f"these don't look like tickers: {bad}. Flags are --judge and --out DIR (no space after --).")
     ok = (run_local if args.local else run_langsmith)(tickers, args.judge, args.out)
     return 0 if ok else 1
 
