@@ -309,3 +309,31 @@ def test_revised_with_one_empty_quote_is_treated_as_an_addition():
     v = {"change_type": "revised", "quote_now": "new export rules apply", "quote_before": ""}
     out = rc.check_evidence(v, "new export rules apply now", "old text", "new export rules apply now", "old text")
     assert out["change_type"] == "added" and out["problems"] == []
+
+
+def test_bullets_do_not_break_quote_matching():
+    assert contains_quote("factors include:\n•the extent to which operators charge fees;", "• the extent to which operators")
+
+
+def test_judge_falls_back_to_one_pair_per_call(fake_company, monkeypatch):
+    calls = []
+
+    def answer(messages):
+        calls.append(messages)
+        if len(calls) == 1:
+            raise RuntimeError("tool call validation failed")  # not a rate limit: no waiting
+        return rc.JudgeBatch(verdicts=[rc.PairVerdict(pair_id="P2", same_risk=True, material=False, change_type="revised",
+                                                      summary="", quote_now="", quote_before="")])
+    monkeypatch.setattr(rc, "get_llm", lambda **kw: None)
+    monkeypatch.setattr(rc, "structured", lambda llm, schema: RunnableLambda(answer))
+    r = rc.graph.invoke({"tickers": ["EXM"]})["reports"][0]
+    assert r["counts"]["unjudged"] == 0
+
+
+def test_eval_table_shows_crashed_judge_as_err_and_fails_crashed_code_checks(capsys):
+    from evals import risk_faithfulness as rf
+
+    table = {t: {k: 1.0 for k in rf.CODE_KEYS} | {"summary_supported": None} for t in ("A", "B")}
+    assert rf._verdict(table) is True and "summary_supported=err" in capsys.readouterr().out
+    table["A"]["quotes_verbatim"] = None
+    assert rf._verdict(table) is False

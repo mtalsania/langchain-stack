@@ -153,14 +153,21 @@ def evaluators(judge: bool) -> list:
 # ------------------------------------------------------------------ main ----
 def _print_row(ticker: str, scores: dict, report: dict | None) -> None:
     c = (report or {}).get("counts", {})
-    cells = "  ".join(f"{k}={scores[k]:.2f}" for k in scores)
+    cells = "  ".join(f"{k}={'err' if scores[k] is None else format(scores[k], '.2f')}" for k in scores)
     print(f"{ticker:6} new={c.get('new', '?')} dropped={c.get('dropped', '?')} changed={c.get('changed', '?')}  {cells}")
 
 
 def _verdict(table: dict[str, dict]) -> bool:
-    means = {k: sum(s[k] for s in table.values()) / len(table) for k in next(iter(table.values()))}
-    print("\naverage: " + "  ".join(f"{k}={v:.2f}" for k, v in means.items()))
-    ok = all(means[k] >= PASS for k in CODE_KEYS if k in means)
+    keys = {k for s in table.values() for k in s}
+    means = {}
+    for k in sorted(keys, key=lambda k: (k not in CODE_KEYS, k)):
+        vals = [s.get(k) for s in table.values()]
+        scored = [v for v in vals if v is not None]
+        means[k] = (sum(scored) / len(scored)) if scored else None
+        if k in CODE_KEYS and len(scored) < len(vals):
+            means[k] = 0.0  # a code check that crashed counts as a failure
+    print("\naverage: " + "  ".join(f"{k}={'err' if v is None else format(v, '.2f')}" for k, v in means.items()))
+    ok = all((means.get(k) or 0.0) >= PASS for k in CODE_KEYS)
     print(f"{'PASS' if ok else 'FAIL'} (bar: every code evaluator >= {PASS})")
     return ok
 
@@ -213,7 +220,9 @@ def run_langsmith(tickers: list[str], judge: bool, out_dir: str | None) -> bool:
         out = row["run"].outputs or {}
         if out.get("ticker"):
             reports.append(out)
-        table[t] = {r.key: (r.score or 0.0) for r in row["evaluation_results"]["results"]}
+        # An evaluator that crashed (e.g. a rate-limited LLM judge) has no score: show "err", not 0.
+        table[t] = {r.key: (None if r.score is None else float(r.score))
+                    for r in row["evaluation_results"]["results"]}
         _print_row(t, table[t], out)
     _save(reports, out_dir)
     return _verdict(table)

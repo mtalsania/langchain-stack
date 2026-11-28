@@ -29,6 +29,8 @@ from __future__ import annotations
 
 import argparse
 import operator
+import re
+import time
 from pathlib import Path
 from typing import Annotated, Literal, TypedDict
 
@@ -173,15 +175,37 @@ def judge(state: CompanyState) -> dict:
         out = judge_llm.invoke([SystemMessage(JUDGE_SYSTEM), HumanMessage(prompt)])
         return [v.model_dump() for v in out.verdicts]
 
+    def ask_retrying(pairs: list[dict]) -> list[dict]:
+        try:
+            return ask(pairs)
+        except Exception as e:
+            # Groq's free tier allows 8K tokens/minute. Parallel judge branches can hit that
+            # together; the SDK's quick retries are too short for it, so wait out the minute once.
+            wait = re.search(r"try again in (?:(\d+)m)?([\d.]+)s", str(e))
+            text = str(e)
+            if ("429" not in text and "rate" not in text.lower()) or "per day" in text or "TPD" in text:
+                raise  # not a rate limit, or a daily cap that waiting won't fix
+            secs = (int(wait.group(1) or 0) * 60 + float(wait.group(2))) if wait else 30.0
+            if secs > 120:  # a daily cap, not a per-minute one: waiting won't help
+                raise
+            time.sleep(secs + 1)
+            return ask(pairs)
+
+    verdicts: list[dict] = []
     try:
-        verdicts = ask(state["batch"])
-        got = {v["pair_id"] for v in verdicts}
-        missing = [p for p in state["batch"] if p["id"] not in got]
-        if missing:  # the small model sometimes skips a pair in a batch: ask once more for just those
-            verdicts += ask(missing)
-        return {"verdicts": verdicts}
-    except Exception as e:  # one failed batch should not sink the whole company
-        return {"verdicts": [{"pair_id": p["id"], "error": str(e)[:200]} for p in state["batch"]]}
+        verdicts = ask_retrying(state["batch"])
+    except Exception:
+        pass  # fall through to one pair at a time below
+    got = {v["pair_id"] for v in verdicts}
+    for p in state["batch"]:  # skipped by the model, or the whole batch failed: one pair per call
+        if p["id"] in got:
+            continue
+        try:
+            verdicts += [v for v in ask_retrying([p]) if v["pair_id"] == p["id"]][:1] or \
+                [{"pair_id": p["id"], "error": "no verdict returned"}]
+        except Exception as e:
+            verdicts.append({"pair_id": p["id"], "error": str(e)[:200]})
+    return {"verdicts": verdicts}
 
 
 def check_evidence(v: dict, now_text: str, before_text: str, now_full: str, before_full: str) -> dict:

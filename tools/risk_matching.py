@@ -45,7 +45,9 @@ _NUMERIC = re.compile(r"^[\W\d]*\d[\W\d]*$|^(fiscal|january|february|march|april
 
 
 def normalize(text: str) -> str:
-    return re.sub(r"\s+", " ", text.translate(_QUOTES)).strip().lower()
+    # Bullets ("•the extent to which...") are layout, not words: models drop or space them.
+    text = re.sub(r"[\u2022\u25e6\u25aa\u25cf\u00b7\uf0b7]", " ", text.translate(_QUOTES))
+    return re.sub(r"\s+", " ", text).strip().lower()
 
 
 def words(text: str) -> list[str]:
