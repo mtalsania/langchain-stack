@@ -214,7 +214,7 @@ def run_langsmith(tickers: list[str], judge: bool, out_dir: str | None) -> bool:
     client.create_examples(dataset_id=ds.id, examples=[{"inputs": {"ticker": t}} for t in tickers])
     # LangSmith evaluators receive (outputs) when the function asks only for outputs.
     res = client.evaluate(target, data=DATASET, evaluators=evaluators(judge),
-                          experiment_prefix=f"m2-{os.getenv('SMALL_MODEL', 'small')}".replace("/", "-"),
+                          experiment_prefix=f"m2-judge-{os.getenv('JUDGE_MODEL', 'large').lower()}",
                           max_concurrency=1)  # Groq free tier: one company at a time
     print(f"Experiment: {res.experiment_name}")
     table, reports = {}, []
