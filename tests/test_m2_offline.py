@@ -358,3 +358,13 @@ def test_verdicts_are_cached_so_reruns_skip_judged_pairs(fake_company, monkeypat
     rc.graph.invoke({"tickers": ["EXM"]})
     r = rc.graph.invoke({"tickers": ["EXM"]})["reports"][0]
     assert len(calls) == 1 and r["counts"]["unjudged"] == 0
+
+
+def test_judge_accepts_sloppy_pair_ids(fake_company, monkeypatch):
+    def answer(messages):
+        return rc.JudgeBatch(verdicts=[rc.PairVerdict(pair_id="### p 2", same_risk=True, material=False,
+                                                      change_type="revised", summary="", quote_now="", quote_before="")])
+    monkeypatch.setattr(rc, "get_llm", lambda **kw: None)
+    monkeypatch.setattr(rc, "structured", lambda llm, schema: RunnableLambda(answer))
+    assert rc.graph.invoke({"tickers": ["EXM"]})["reports"][0]["counts"]["unjudged"] == 0
+    assert rc._norm_id("Pair P07") == "P7"

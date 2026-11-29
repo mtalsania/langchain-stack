@@ -169,12 +169,34 @@ def fan_out_judges(state: CompanyState):
 VERDICT_CACHE = Path(".cache/verdicts")
 
 
+JUDGE_MODEL_ENV = "JUDGE_MODEL"  # "large" (default) or "small"
+
+
+def _judge_llm():
+    """The judge decides what is material and picks the evidence: the hardest call in M2.
+
+    The live runs showed gpt-oss-20b dropping pairs from its answer and over-reaching in its
+    summaries, so the judge defaults to the large model (its own 200K tokens/day on Groq), with
+    the small one as fallback. The summary_supported grader in the eval stays on the small
+    model, so the model being graded is not grading itself.
+    """
+    small = os.getenv(JUDGE_MODEL_ENV, "large").lower() == "small"
+    primary, backup = get_llm(small=small), get_llm(small=not small)
+    return structured(primary, JudgeBatch).with_fallbacks([structured(backup, JudgeBatch)])
+
+
+def _norm_id(raw: str) -> str:
+    m = re.search(r"P\s*0*(\d+)", raw or "", re.I)
+    return f"P{m.group(1)}" if m else (raw or "").strip()
+
+
 def _verdict_key(p: dict) -> str:
     import hashlib
 
     # Pair ids (P1, P2...) can shift between runs, so the key is the prompt text without the id.
     body = pair_prompt(p).split("\n", 1)[1]
-    return hashlib.sha256((JUDGE_SYSTEM + body).encode()).hexdigest()[:32]
+    judge = os.getenv(JUDGE_MODEL_ENV, "large").lower()  # a different judge model = fresh verdicts
+    return hashlib.sha256((judge + JUDGE_SYSTEM + body).encode()).hexdigest()[:32]
 
 
 def _cached_verdict(p: dict) -> dict | None:
@@ -207,12 +229,16 @@ def judge(state: CompanyState) -> dict:
     co = state["company"]
     # Small model first. If it fails (e.g. its 200K tokens/day Groq cap is used up), the large
     # model takes the batch: it has its own daily quota on Groq.
-    judge_llm = structured(get_llm(small=True), JudgeBatch).with_fallbacks([structured(get_llm(), JudgeBatch)])
+    judge_llm = _judge_llm()
 
     def ask(pairs: list[dict]) -> list[dict]:
         prompt = f"Company: {co['name']} ({co['ticker']})\n\n" + "\n\n".join(pair_prompt(p) for p in pairs)
-        out = judge_llm.invoke([SystemMessage(JUDGE_SYSTEM), HumanMessage(prompt)])
-        return [v.model_dump() for v in out.verdicts]
+        out = [v.model_dump() for v in judge_llm.invoke([SystemMessage(JUDGE_SYSTEM), HumanMessage(prompt)]).verdicts]
+        for v in out:  # the model writes "p3", "P 3" or "### P3" for P3
+            v["pair_id"] = _norm_id(v["pair_id"])
+        if len(pairs) == 1 and len(out) == 1:  # one pair asked, one answer: it's that pair, whatever id it wrote
+            out[0]["pair_id"] = pairs[0]["id"]
+        return out
 
     def ask_retrying(pairs: list[dict]) -> list[dict]:
         try:
@@ -247,6 +273,8 @@ def judge(state: CompanyState) -> dict:
             continue
         try:
             one = [v for v in ask_retrying([p]) if v["pair_id"] == p["id"]][:1]
+            if not one:  # still nothing: ask once more (the fallback model gets a turn on errors)
+                one = [v for v in ask_retrying([p]) if v["pair_id"] == p["id"]][:1]
             _save_verdicts([p], one)
             verdicts += one or [{"pair_id": p["id"], "error": "no verdict returned"}]
         except Exception as e:
