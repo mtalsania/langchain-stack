@@ -379,3 +379,8 @@ def test_summary_grader_handles_one_based_and_skipped_items():
 
     assert rf._grade(J([1, 2, 3]), "", 3) == {0: True, 1: True, 2: True}  # numbered from 1
     assert rf._grade(J([0, 2]), "", 3) == {0: True, 2: True}  # item 1 skipped: ungraded, not "unsupported"
+
+
+def test_quote_wrapped_in_parentheses_still_matches():
+    from tools.risk_matching import contains_quote
+    assert contains_quote("delays including our technology infrastructure, which", "(including our technology infrastructure)")

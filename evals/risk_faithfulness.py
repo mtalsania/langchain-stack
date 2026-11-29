@@ -208,14 +208,23 @@ def _save(reports: list[dict], out_dir: str | None) -> None:
     print(f"reports written to {d}/")
 
 
+def _safe(ev, rep: dict) -> dict:
+    """One evaluator failing (e.g. the LLM grader out of daily quota) must not zero the others."""
+    try:
+        return ev(rep)
+    except Exception as e:
+        return {"key": ev.__name__, "score": None, "comment": str(e)[:300]}
+
+
 def run_local(tickers: list[str], judge: bool, out_dir: str | None) -> bool:
     table, reports, notes = {}, [], []
     for t in tickers:
         try:
             rep = target({"ticker": t})
             reports.append(rep)
-            results = [ev(rep) for ev in evaluators(judge)]
+            results = [_safe(ev, rep) for ev in evaluators(judge)]
             table[t] = {r["key"]: r["score"] for r in results}
+            notes += [f"## {t} {r['key']}: error\n\n{r['comment']}" for r in results if r["score"] is None]
             notes += [f"## {t} {r['key']} = {r['score']:.2f}\n\n" + r["comment"].replace(" | ", "\n").replace("; ", "\n")
                       for r in results if r.get("comment") and r["score"] is not None and r["score"] < 1
                       and r["key"] != "judged_coverage"]
@@ -224,8 +233,9 @@ def run_local(tickers: list[str], judge: bool, out_dir: str | None) -> bool:
             rep, table[t] = None, {k: 0.0 for k in CODE_KEYS}
         _print_row(t, table[t], rep)
     _save(reports, out_dir)
-    if out_dir and notes:  # what each failing check flagged, for reviewing the reports
-        (Path(out_dir) / "eval_notes.md").write_text("# What the eval flagged\n\n" + "\n\n".join(notes) + "\n")
+    if out_dir:  # what each failing check flagged, for reviewing the reports
+        (Path(out_dir) / "eval_notes.md").write_text(
+            "# What the eval flagged\n\n" + ("\n\n".join(notes) or "Nothing: every check scored 1.00.") + "\n")
         print(f"flagged items written to {out_dir}/eval_notes.md")
     return _verdict(table)
 

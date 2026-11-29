@@ -67,7 +67,7 @@ def overlap(a: set, b: set) -> float:
 def contains_quote(haystack: str, quote: str) -> bool:
     """Is quote verbatim in haystack? Ignores case, spacing, curly quotes; '...' may skip text."""
     hay = normalize(haystack)
-    parts = [normalize(p).strip(" .,;:\"'") for p in re.split(r"\.\.\.|…", quote)]
+    parts = [normalize(p).strip(" .,;:\"'()[]") for p in re.split(r"\.\.\.|…", quote)]
     parts = [p for p in parts if p]
     if not parts:
         return False
