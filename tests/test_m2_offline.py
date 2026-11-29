@@ -368,3 +368,14 @@ def test_judge_accepts_sloppy_pair_ids(fake_company, monkeypatch):
     monkeypatch.setattr(rc, "structured", lambda llm, schema: RunnableLambda(answer))
     assert rc.graph.invoke({"tickers": ["EXM"]})["reports"][0]["counts"]["unjudged"] == 0
     assert rc._norm_id("Pair P07") == "P7"
+
+
+def test_summary_grader_handles_one_based_and_skipped_items():
+    from evals import risk_faithfulness as rf
+
+    class J:
+        def __init__(self, idx): self.idx = idx
+        def invoke(self, prompt): return rf.SupportBatch(results=[rf.Support(index=i, supported=True) for i in self.idx])
+
+    assert rf._grade(J([1, 2, 3]), "", 3) == {0: True, 1: True, 2: True}  # numbered from 1
+    assert rf._grade(J([0, 2]), "", 3) == {0: True, 2: True}  # item 1 skipped: ungraded, not "unsupported"

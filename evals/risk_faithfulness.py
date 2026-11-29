@@ -134,16 +134,35 @@ def summary_supported(outputs: dict) -> dict:
         return {"key": "summary_supported", "score": 1.0}
     prompt = ("For each item, is the SUMMARY fully supported by the two quotes from a company's 10-K "
               "(BEFORE = last year, NOW = this year)? Unsupported = it states a fact, number or direction "
-              "the quotes don't show.\n\n" + "\n\n".join(
-                  f"[{i}] SUMMARY: {c['summary']}\nBEFORE: {c['quote_before'] or '(nothing: new wording)'}\n"
-                  f"NOW: {c['quote_now'] or '(nothing: wording removed)'}"
-                  for i, c in enumerate(claims)))
+              "the quotes don't show. Answer once for every item, using its [number] as index."
+              "\n\n" + "\n\n".join(_item(i, c) for i, c in enumerate(claims)))
     judge = structured(get_llm(small=True), SupportBatch).with_fallbacks([structured(get_llm(), SupportBatch)])
-    out = judge.invoke(prompt)
-    ok = {r.index for r in out.results if r.supported}
-    bad = [claims[i]["heading_now"][:60] for i in range(len(claims)) if i not in ok]
-    return {"key": "summary_supported", "score": _ratio(len(claims) - len(bad), len(claims)),
-            "comment": "; ".join(bad)[:500]}
+    verdict = _grade(judge, prompt, len(claims))
+    for i in [i for i in range(len(claims)) if i not in verdict]:  # skipped items: ask one at a time
+        one = _grade(judge, prompt.split("\n\n", 1)[0] + "\n\n" + _item(0, claims[i]), 1)
+        if 0 in one:
+            verdict[i] = one[0]
+    if not verdict:
+        raise RuntimeError("grader returned no usable results")  # shows as err, not as 0.00
+    bad = [claims[i]["heading_now"][:60] for i, ok in sorted(verdict.items()) if not ok]
+    return {"key": "summary_supported", "score": _ratio(len(verdict) - len(bad), len(verdict)),
+            "comment": (f"{len(claims) - len(verdict)} ungraded; " if len(verdict) < len(claims) else "")
+                       + "; ".join(bad)[:500]}
+
+
+def _item(i: int, c: dict) -> str:
+    return (f"[{i}] SUMMARY: {c['summary']}\nBEFORE: {c['quote_before'] or '(nothing: new wording)'}\n"
+            f"NOW: {c['quote_now'] or '(nothing: wording removed)'}")
+
+
+def _grade(judge, prompt: str, n: int) -> dict[int, bool]:
+    """{item index: supported}. Unanswered items are left out, never counted as unsupported:
+    a grader that skips items or numbers them from 1 must not read as 'every summary is wrong'."""
+    results = judge.invoke(prompt).results
+    idx = [r.index for r in results]
+    if n and idx and min(idx) == 1 and max(idx) == n and 0 not in idx:
+        results = [Support(index=r.index - 1, supported=r.supported) for r in results]  # numbered from 1
+    return {r.index: r.supported for r in results if 0 <= r.index < n}
 
 
 def evaluators(judge: bool) -> list:
