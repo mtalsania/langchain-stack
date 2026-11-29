@@ -119,6 +119,7 @@ def dropped_is_dropped(outputs: dict) -> dict:
 
 class Support(BaseModel):
     index: int
+    reason: str = Field(description="If unsupported: the exact words in the summary the quotes don't show. Else empty.")
     supported: bool = Field(description="True only if the summary states nothing the quotes don't show")
 
 
@@ -138,16 +139,18 @@ def summary_supported(outputs: dict) -> dict:
               "\n\n" + "\n\n".join(_item(i, c) for i, c in enumerate(claims)))
     judge = structured(get_llm(small=True), SupportBatch).with_fallbacks([structured(get_llm(), SupportBatch)])
     verdict = _grade(judge, prompt, len(claims))
+    reasons = dict(_grade.reasons)
     for i in [i for i in range(len(claims)) if i not in verdict]:  # skipped items: ask one at a time
         one = _grade(judge, prompt.split("\n\n", 1)[0] + "\n\n" + _item(0, claims[i]), 1)
         if 0 in one:
             verdict[i] = one[0]
+            reasons[i] = _grade.reasons.get(0, "")
     if not verdict:
         raise RuntimeError("grader returned no usable results")  # shows as err, not as 0.00
-    bad = [claims[i]["heading_now"][:60] for i, ok in sorted(verdict.items()) if not ok]
+    bad = [f"{claims[i]['heading_now'][:50]} -> {reasons.get(i, '')[:120]}" for i, ok in sorted(verdict.items()) if not ok]
     return {"key": "summary_supported", "score": _ratio(len(verdict) - len(bad), len(verdict)),
             "comment": (f"{len(claims) - len(verdict)} ungraded; " if len(verdict) < len(claims) else "")
-                       + "; ".join(bad)[:500]}
+                       + " | ".join(bad)[:1500]}
 
 
 def _item(i: int, c: dict) -> str:
@@ -161,7 +164,8 @@ def _grade(judge, prompt: str, n: int) -> dict[int, bool]:
     results = judge.invoke(prompt).results
     idx = [r.index for r in results]
     if n and idx and min(idx) == 1 and max(idx) == n and 0 not in idx:
-        results = [Support(index=r.index - 1, supported=r.supported) for r in results]  # numbered from 1
+        results = [r.model_copy(update={"index": r.index - 1}) for r in results]  # numbered from 1
+    _grade.reasons = {r.index: r.reason for r in results if not r.supported}
     return {r.index: r.supported for r in results if 0 <= r.index < n}
 
 
@@ -205,17 +209,24 @@ def _save(reports: list[dict], out_dir: str | None) -> None:
 
 
 def run_local(tickers: list[str], judge: bool, out_dir: str | None) -> bool:
-    table, reports = {}, []
+    table, reports, notes = {}, [], []
     for t in tickers:
         try:
             rep = target({"ticker": t})
             reports.append(rep)
-            table[t] = {r["key"]: r["score"] for r in (ev(rep) for ev in evaluators(judge))}
+            results = [ev(rep) for ev in evaluators(judge)]
+            table[t] = {r["key"]: r["score"] for r in results}
+            notes += [f"## {t} {r['key']} = {r['score']:.2f}\n\n" + r["comment"].replace(" | ", "\n").replace("; ", "\n")
+                      for r in results if r.get("comment") and r["score"] is not None and r["score"] < 1
+                      and r["key"] != "judged_coverage"]
         except Exception as e:  # a crashed company scores zero and we keep going
             print(f"{t}: failed: {str(e)[:200]}")
             rep, table[t] = None, {k: 0.0 for k in CODE_KEYS}
         _print_row(t, table[t], rep)
     _save(reports, out_dir)
+    if out_dir and notes:  # what each failing check flagged, for reviewing the reports
+        (Path(out_dir) / "eval_notes.md").write_text("# What the eval flagged\n\n" + "\n\n".join(notes) + "\n")
+        print(f"flagged items written to {out_dir}/eval_notes.md")
     return _verdict(table)
 
 

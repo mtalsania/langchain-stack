@@ -375,7 +375,7 @@ def test_summary_grader_handles_one_based_and_skipped_items():
 
     class J:
         def __init__(self, idx): self.idx = idx
-        def invoke(self, prompt): return rf.SupportBatch(results=[rf.Support(index=i, supported=True) for i in self.idx])
+        def invoke(self, prompt): return rf.SupportBatch(results=[rf.Support(index=i, reason="", supported=True) for i in self.idx])
 
     assert rf._grade(J([1, 2, 3]), "", 3) == {0: True, 1: True, 2: True}  # numbered from 1
     assert rf._grade(J([0, 2]), "", 3) == {0: True, 2: True}  # item 1 skipped: ungraded, not "unsupported"
