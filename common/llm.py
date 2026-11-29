@@ -54,6 +54,7 @@ def get_llm(temperature: float = 0.0, small: bool = False, **kwargs) -> BaseChat
             temperature=temperature,
             rate_limiter=_rate_limiter,
             max_retries=3,
+            timeout=90,  # never hang a run on one stalled request (the SDK default is 10 min)
             **extra,
             **kwargs,
         )
