@@ -384,3 +384,17 @@ def test_summary_grader_handles_one_based_and_skipped_items():
 def test_quote_wrapped_in_parentheses_still_matches():
     from tools.risk_matching import contains_quote
     assert contains_quote("delays including our technology infrastructure, which", "(including our technology infrastructure)")
+
+
+def test_us_abbreviation_neither_splits_sentences_nor_counts_as_a_change():
+    from tools.risk_matching import diff_hunks, normalize
+    assert normalize("the U.S. Foreign Corrupt Practices Act") == normalize("the US Foreign Corrupt Practices Act")
+    prior = "Intro. We follow anti-corruption laws, such as the U.S. Foreign Corrupt Practices Act. End."
+    cur = "Intro. We follow anti-corruption laws, such as the US Foreign Corrupt Practices Act, or face penalties. End."
+    (h,) = diff_hunks(prior, cur)
+    assert h.before.startswith("We follow") and h.before.endswith("Practices Act.")
+
+
+def test_page_footer_is_artifact():
+    from core.risk_factors import _ARTIFACT
+    assert _ARTIFACT.match("15. Alphabet Inc.") and not _ARTIFACT.match("15. We may lose customers.")

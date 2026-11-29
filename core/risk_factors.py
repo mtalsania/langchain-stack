@@ -114,7 +114,8 @@ def heading_style(lines: list[_Line]) -> int | None:
 
 # Page furniture that print-formatted 10-Ks repeat on every page.
 _ARTIFACT = re.compile(r"^(\d{1,3}|page \d+|table of contents|part i{1,3}|item 1a\.?(\s*risk factors)?|"
-                       r".{0,80}\|\s*(20\d\d\s*)?form 10-k\s*\|\s*\d{1,3})$", re.I)
+                       r".{0,80}\|\s*(20\d\d\s*)?form 10-k\s*\|\s*\d{1,3}|"
+                       r"\d{1,3}\.?\s+[a-z][\w&.,' ]{1,40}\b(inc|corp|corporation|company|co|ltd|plc)\.?)$", re.I)  # "15. Alphabet Inc."
 _CATEGORY = re.compile(r"^(risks?\b|general risk)", re.I)
 _SHORT_CATEGORY = re.compile(r"\brisks( factors)?$", re.I)  # "Operating Risks", "Legal and Regulatory Risks"
 _CONTINUES = re.compile(r"\b(to|and|or|of|the|a|an|in|on|for|our|with|by|that|its)$", re.I)

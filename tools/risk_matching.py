@@ -47,7 +47,9 @@ _NUMERIC = re.compile(r"^[\W\d]*\d[\W\d]*$|^(fiscal|january|february|march|april
 def normalize(text: str) -> str:
     # Bullets ("•the extent to which...") are layout, not words: models drop or space them.
     text = re.sub(r"[\u2022\u25e6\u25aa\u25cf\u00b7\uf0b7]", " ", text.translate(_QUOTES))
-    return re.sub(r"\s+", " ", text).strip().lower()
+    text = re.sub(r"\s+", " ", text).strip().lower()
+    # "U.S." and "US" are the same word (Alphabet switched styles in its 2025 10-K).
+    return re.sub(r"\b(u)\.(s|k)\.(?=[\s,;:)]|$)", r"\1\2", text)
 
 
 def words(text: str) -> list[str]:
@@ -88,12 +90,18 @@ class Hunk:
     changed_words: int
 
 
+# A full stop that ends a sentence: not the one in "U.S.", "Inc.", "e.g." or "No. 5".
+_STOP = re.compile(r"(?<!\bU\.S)(?<!\bU\.K)(?<!\bInc)(?<!\bCorp)(?<!\bCo)(?<!\bLtd)(?<!\bNo)(?<!\be\.g)(?<!\bi\.e)"
+                   r"(?<!\bvs)(?<!\bSt)(?<!\bMr)(?<!\bMs)(?<!\bDr)\.\s|\n")
+
+
 def _sentence_span(text: str, start: int, end: int) -> tuple[int, int]:
     """Widen [start, end) to whole sentences (capped at MAX_HUNK_CHARS)."""
-    s = max(text.rfind(". ", 0, start), text.rfind("\n", 0, start))
+    stops = [m.start() for m in _STOP.finditer(text)]
+    s = max([i for i in stops if i < start], default=-1)
     s = 0 if s < 0 else s + 1
     frm = max(end - 1, s)  # a change ending on a full stop ends its sentence right there
-    e_candidates = [i for i in (text.find(". ", frm), text.find("\n", frm)) if i >= 0]
+    e_candidates = [i for i in stops if i >= frm]
     e = min(e_candidates) + 1 if e_candidates else len(text)
     if e - s > MAX_HUNK_CHARS:  # very long sentence: keep a window around the change
         s = max(s, start - MAX_HUNK_CHARS // 3)
