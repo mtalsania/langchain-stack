@@ -5,7 +5,8 @@ showed that real quotes can still back a claim that says too much, or come from 
 sentences. Catching that needs an LLM grader, and an LLM grader is only worth trusting if it
 agrees with a person. So:
 
-- Dataset: the 52 "materially changed" items from the 5 reports, each with your label
+- Dataset: the 52 "materially changed" items from the 5 reports, each with your label. 5 of them
+  are shown to the grader as worked examples, so only the other 47 are scored
   (evals/data/risk_change_labels.json -> LangSmith dataset "risk-change-labels").
 - Target: a grader model reads heading, summary and both quotes and picks one label.
 - Evaluators: exact agreement with your label, plus "flags_problem" (does it at least agree
@@ -48,7 +49,17 @@ Pick exactly one label:
   the same sentence or idea. (Judge this even if the SUMMARY itself is accurate.)
 - wording_only: same meaning in new words (synonyms, a stock phrase dropped, a heading trimmed,
   "U.S." -> "US"). Not worth listing as a change.
-If two labels apply, prefer mismatched_quotes, then claims_too_much, then wording_only."""
+If two labels apply, prefer mismatched_quotes, then claims_too_much, then wording_only.
+Most real changes are small. Be strict: "correct" needs every claim in the SUMMARY to be visible in a
+quote, and a change worth an investor's attention. When in doubt between correct and another label,
+pick the other label.
+
+Worked examples (labeled by a person):
+{examples}"""
+
+# Items shown to the grader as worked examples. They are left out of the score: grading the
+# model on the answers it was shown would inflate agreement.
+FEW_SHOT = [("MSFT", 1), ("MSFT", 8), ("MSFT", 11), ("AAPL", 12), ("GOOGL", 9)]
 
 
 class Grade(BaseModel):
@@ -56,8 +67,24 @@ class Grade(BaseModel):
     label: Literal["correct", "claims_too_much", "mismatched_quotes", "wording_only"]
 
 
-def load_rows() -> list[dict]:
-    return json.loads(DATA.read_text())
+def load_rows(include_examples: bool = True) -> list[dict]:
+    rows = json.loads(DATA.read_text())
+    if include_examples:
+        return rows
+    return [r for r in rows if (r["inputs"]["ticker"], r["inputs"]["item"]) not in FEW_SHOT]
+
+
+def _prompt(inputs: dict) -> str:
+    return (f"HEADING: {inputs['heading']}\nCHANGE TYPE: {inputs['change_type']}\n"
+            f"SUMMARY: {inputs['summary']}\nBEFORE: {inputs['quote_before'] or '(none)'}\n"
+            f"NOW: {inputs['quote_now'] or '(none)'}")
+
+
+def system_prompt() -> str:
+    by_key = {(r["inputs"]["ticker"], r["inputs"]["item"]): r for r in load_rows()}
+    shots = "\n\n".join(f"{_prompt(by_key[k]['inputs'])}\nLABEL: {by_key[k]['outputs']['label']} "
+                         f"({by_key[k]['outputs']['why']})" for k in FEW_SHOT)
+    return GRADER_SYSTEM.format(examples=shots)
 
 
 def make_grader(spec: str):
@@ -65,12 +92,10 @@ def make_grader(spec: str):
 
     provider, model = spec.split(":", 1)
     llm = structured(get_llm(provider=provider, model=model), Grade)
+    system = system_prompt()
 
     def grade(inputs: dict) -> dict:
-        prompt = (f"HEADING: {inputs['heading']}\nCHANGE TYPE: {inputs['change_type']}\n"
-                  f"SUMMARY: {inputs['summary']}\nBEFORE: {inputs['quote_before'] or '(none)'}\n"
-                  f"NOW: {inputs['quote_now'] or '(none)'}")
-        return llm.invoke([SystemMessage(GRADER_SYSTEM), HumanMessage(prompt)]).model_dump()
+        return llm.invoke([SystemMessage(system), HumanMessage(_prompt(inputs))]).model_dump()
 
     return grade
 
@@ -109,7 +134,7 @@ def _report(spec: str, pairs: list[tuple[str, str]]) -> None:
 
 def run_local(spec: str) -> None:
     grade, pairs = make_grader(spec), []
-    for r in load_rows():
+    for r in load_rows(include_examples=False):
         try:
             pred = grade(r["inputs"])["label"]
         except Exception as e:
@@ -123,7 +148,7 @@ def run_langsmith(spec: str) -> None:
     from langsmith import Client
 
     client = Client()
-    rows = load_rows()
+    rows = load_rows(include_examples=False)
     if client.has_dataset(dataset_name=DATASET):
         ds = client.read_dataset(dataset_name=DATASET)
         old = list(client.list_examples(dataset_id=ds.id))
@@ -134,7 +159,7 @@ def run_langsmith(spec: str) -> None:
                 client.delete_examples([e.id for e in old])
             client.create_examples(dataset_id=ds.id, examples=rows)
     else:
-        ds = client.create_dataset(DATASET, description="Your labels for 52 claimed Item 1A changes (M2 spot-check)")
+        ds = client.create_dataset(DATASET, description="Your labels for 47 claimed (5 more are the grader's worked examples) Item 1A changes (M2 spot-check)")
         client.create_examples(dataset_id=ds.id, examples=rows)
     grade = make_grader(spec)
     res = client.evaluate(grade, data=DATASET, evaluators=[agrees, flags_problem],
