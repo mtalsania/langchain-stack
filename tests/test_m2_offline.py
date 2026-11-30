@@ -398,3 +398,13 @@ def test_us_abbreviation_neither_splits_sentences_nor_counts_as_a_change():
 def test_page_footer_is_artifact():
     from core.risk_factors import _ARTIFACT
     assert _ARTIFACT.match("15. Alphabet Inc.") and not _ARTIFACT.match("15. We may lose customers.")
+
+
+def test_label_dataset_is_complete_and_uses_known_labels():
+    from evals import risk_label_agreement as ra
+    rows = ra.load_rows()
+    assert len(rows) == 52
+    assert {r["outputs"]["label"] for r in rows} <= set(ra.LABELS)
+    assert all(r["inputs"]["summary"] and (r["inputs"]["quote_now"] or r["inputs"]["quote_before"]) for r in rows)
+    assert ra.agrees({"label": "correct"}, {"label": "correct"})["score"] == 1.0
+    assert ra.flags_problem({"label": "wording_only"}, {"label": "claims_too_much"})["score"] == 1.0

@@ -1,0 +1,834 @@
+[
+ {
+  "inputs": {
+   "ticker": "NVDA",
+   "item": 1,
+   "heading": "Our business is exposed to the burden and risks associated with litigation, investigations and regulatory proceedings.",
+   "change_type": "revised",
+   "summary": "The list of proceedings was expanded to include “intellectual property” issues.",
+   "quote_now": "We currently and will likely continue to face legal, administrative and regulatory proceedings, claims, demands and/or investigations involving shareholder, consumer, competition, intellectual property and/or other issues relating to our business.",
+   "quote_before": "We currently and will likely continue to face legal, administrative and regulatory proceedings, claims, demands and/or investigations involving shareholder, consumer, competition and/or other issues relating to our business."
+  },
+  "outputs": {
+   "label": "correct",
+   "why": "\"intellectual property\" added, visible in Now",
+   "labeled_by": "claude, confirmed by mihir"
+  }
+ },
+ {
+  "inputs": {
+   "ticker": "NVDA",
+   "item": 2,
+   "heading": "Adverse economic conditions may harm our business.",
+   "change_type": "revised",
+   "summary": "The bullet was shortened, removing references to reduced profitability of customers and other downstream effects.",
+   "quote_now": "•increased credit and collectability risks, higher borrowing costs or reduced availability of capital markets, reduced liquidity, adverse impacts on our customers and suppliers; and",
+   "quote_before": "•reduced profitability of customers, which may cause them to scale back operations, exit businesses, file for bankruptcy protection and potentially cease operations, or lead to mergers, consolidations or strategic alliances among other companies, which could adversely affect our ability to compete effectively; and\n•increased credit and collectability risks, higher borrowing costs or reduced availability of capital markets, reduced liquidity, adverse impacts on our customers and suppliers, failures of counterparties, including financial institutions and insurers, asset impairments, and declines in the value of our financial instruments."
+  },
+  "outputs": {
+   "label": "correct",
+   "why": "the removed \"reduced profitability\" bullet is in Before, not in Now",
+   "labeled_by": "claude, confirmed by mihir"
+  }
+ },
+ {
+  "inputs": {
+   "ticker": "NVDA",
+   "item": 3,
+   "heading": "We may have exposure to additional tax liabilities and our operating results may be adversely impacted by changes in tax laws, higher than expected tax rates and other tax-related factors.",
+   "change_type": "revised",
+   "summary": "The sentence now refers to a reduction of the FDDEI deduction instead of the FDII deduction.",
+   "quote_now": "tax rates increase or the FDDEI deduction is reduced, our provision for income taxes, results of operations, net income, and cash flows would be adversely affected.",
+   "quote_before": "tax rates increase or the FDII deduction is reduced, our provision for income taxes, results of operations, net income, and cash flows would be adversely affected."
+  },
+  "outputs": {
+   "label": "wording_only",
+   "why": "FDII → FDDEI is the law's new name, not a new risk",
+   "labeled_by": "claude, confirmed by mihir"
+  }
+ },
+ {
+  "inputs": {
+   "ticker": "NVDA",
+   "item": 4,
+   "heading": "We receive a significant amount of our revenue from a limited number of partners and distributors and we have a concentration of sales to customers who purchase directly or indirectly from us, and our revenue could be adversely affected if we lose or are prevented from selling to any of these customers.",
+   "change_type": "revised",
+   "summary": "The specific sales percentages for three direct customers in fiscal 2025 were replaced with higher percentages for two direct customers in fiscal 2026.",
+   "quote_now": "For fiscal year 2026, sales to one direct customer represented 22% of total revenue and sales to another direct customer represented 14% of total revenue, all of which were primarily attributable to the Compute & Networking segment.",
+   "quote_before": "Sales to direct Customers A, B and C represented 12%, 11% and 11% of total revenue, respectively, for fiscal year 2025, all of which were primarily attributable to the Compute & Networking segment."
+  },
+  "outputs": {
+   "label": "correct",
+   "why": "12/11/11% for three customers → 22/14% for two, both shown",
+   "labeled_by": "claude, confirmed by mihir"
+  }
+ },
+ {
+  "inputs": {
+   "ticker": "NVDA",
+   "item": 5,
+   "heading": "Failure to meet the evolving needs of our industry and markets may adversely impact our financial results.",
+   "change_type": "revised",
+   "summary": "The passage about DGX Cloud service timing was replaced with a new discussion of a Groq intellectual property license and its nonrefundable payments.",
+   "quote_now": "We have entered into an intellectual property license arrangement with Groq, Inc., or Groq, that required significant, nonrefundable payments. Successfully incorporating the licensed technology into our architectures and product roadmaps requires significant engineering effort and may not occur on expected timelines or at all.",
+   "quote_before": "We offer enterprise customers NVIDIA DGX Cloud services, which include cloud-based infrastructure, software and services for training and deploying AI models. ... The timing and availability of these cloud services have changed and may continue to shift, impacting our revenue, expenses, and development timelines."
+  },
+  "outputs": {
+   "label": "mismatched_quotes",
+   "why": "DGX Cloud timing and the Groq license are two unrelated changes, not old vs new of one idea",
+   "labeled_by": "mihir"
+  }
+ },
+ {
+  "inputs": {
+   "ticker": "NVDA",
+   "item": 6,
+   "heading": "We are subject to complex laws, rules, regulations, and political and other actions, including restrictions on the export of our products, which may adversely impact our business.",
+   "change_type": "revised",
+   "summary": "The new passage shifts from inventory charge language to broader reputational and partner impact concerns.",
+   "quote_now": "The increasingly complex export controls impose complex and burdensome compliance obligations on our partners, suppliers, and customers. While we seek to strictly comply with all applicable export control regulators, reports of diversion of controlled products, even when unsubstantiated and untrue, may negatively impact our business, relationships with partners and customers, and our reputation.",
+   "quote_before": "If additional products are subject to worldwide licensing requirements, we may incur significant inventory provisions and excess purchase obligation charges."
+  },
+  "outputs": {
+   "label": "mismatched_quotes",
+   "why": "same pattern as 5: inventory-charge sentence vs an unrelated new diversion sentence",
+   "labeled_by": "claude, confirmed by mihir"
+  }
+ },
+ {
+  "inputs": {
+   "ticker": "AAPL",
+   "item": 1,
+   "heading": "Varied stakeholder expectations about social and other issues expose the Company to potential liabilities, increased costs, reputational harm, and other adverse effects on the Company’s business.",
+   "change_type": "revised",
+   "summary": "The text adds “court orders” and changes “consumers and other stakeholders” to “regulators, consumers and other stakeholders”.",
+   "quote_now": "with stakeholders’ expectations, or comply with evolving, varied and at times conflicting federal, state and international laws, executive orders, court orders, regulations and standards, or any failure or perceived failure to do so, can result in adverse reactions by regulators, consumers and other stakeholders, including the commencement of legal and regulatory proceedings against the Company, and can materially adversely affect the Company’s business, reputation, results of operations, financial condition and stock price.",
+   "quote_before": "with stakeholders’ expectations, or comply with evolving, varied and at times conflicting federal, state and international laws, executive orders, regulations and standards, or any failure or perceived failure to do so, can result in adverse reactions by consumers and other stakeholders, including the commencement of legal and regulatory proceedings against the Company, and can materially adversely affect the Company’s business, reputation, results of operations, financial condition and stock price."
+  },
+  "outputs": {
+   "label": "correct",
+   "why": "\"court orders\" and \"regulators\" added, both visible",
+   "labeled_by": "claude, confirmed by mihir"
+  }
+ },
+ {
+  "inputs": {
+   "ticker": "AAPL",
+   "item": 2,
+   "heading": "The Company may be unable to obtain or create digital content that appeals to the Company’s customers or to make such content available on commercially reasonable terms.",
+   "change_type": "revised",
+   "summary": "The passage removes the reference to a “material adverse impact”.",
+   "quote_now": "The Company may be unable to obtain or create digital content that appeals to the Company’s customers or to make such content available on commercially reasonable terms.",
+   "quote_before": "Failure to obtain or create digital content that appeals to the Company’s customers, or to make such content available on commercially reasonable terms, could have a material adverse impact on the Company’s business, results of operations and financial condition."
+  },
+  "outputs": {
+   "label": "wording_only",
+   "why": "sentence became the heading; \"material adverse impact\" dropped",
+   "labeled_by": "claude, confirmed by mihir"
+  }
+ },
+ {
+  "inputs": {
+   "ticker": "AAPL",
+   "item": 3,
+   "heading": "The Company’s business and reputation are impacted by information technology system failures and network disruptions.",
+   "change_type": "added",
+   "summary": "A new sentence adds risk that ERP system upgrades or replacements may cause disruptions, cost overruns or data integrity failures.",
+   "quote_now": "Additionally, the implementation of upgrades or replacements to the Company’s global enterprise resource planning system may result in disruptions, cost overruns or data integrity failures that could impair the Company’s ability to, among other things, process orders, manage inventory, and report accurate and timely financial results.",
+   "quote_before": ""
+  },
+  "outputs": {
+   "label": "correct",
+   "why": "new ERP sentence (added)",
+   "labeled_by": "claude, confirmed by mihir"
+  }
+ },
+ {
+  "inputs": {
+   "ticker": "AAPL",
+   "item": 4,
+   "heading": "Global markets for the Company’s products and services are highly competitive and subject to rapid technological change, and the Company may be unable to compete effectively in these markets.",
+   "change_type": "revised",
+   "summary": "The risk description was expanded to include competition in artificial intelligence, adding a new AI paragraph and trimming some language about competitive advantage.",
+   "quote_now": "The Company competes with a number of companies in the development and deployment of artificial intelligence and has made significant investments in building artificial intelligence features and related infrastructure across its products and services.",
+   "quote_before": "If the Company is unable to compete successfully, its business, reputation, results of operations, financial condition and stock price can be materially adversely affected."
+  },
+  "outputs": {
+   "label": "claims_too_much",
+   "why": "\"trimming language about competitive advantage\" isn't shown; Before quote is an unrelated sentence",
+   "labeled_by": "claude, confirmed by mihir"
+  }
+ },
+ {
+  "inputs": {
+   "ticker": "AAPL",
+   "item": 5,
+   "heading": "The Company’s business is subject to a variety of U.S. and international laws, rules, policies and other obligations regarding the collection, use, protection and transfer of personal data.",
+   "change_type": "revised",
+   "summary": "The passage adds “litigation” to the list of possible consequences for non‑compliance.",
+   "quote_now": "Any failure or perceived failure by the Company to comply with these public statements or with federal, state or international privacy or data protection laws and regulations could result in inquiries, proceedings, litigation and penalties from governmental entities or others.",
+   "quote_before": "Any failure or perceived failure by the Company to comply with these public statements or with federal, state or international privacy or data protection laws and regulations could result in inquiries, proceedings and penalties from governmental entities or others."
+  },
+  "outputs": {
+   "label": "correct",
+   "why": "\"litigation\" added",
+   "labeled_by": "claude, confirmed by mihir"
+  }
+ },
+ {
+  "inputs": {
+   "ticker": "AAPL",
+   "item": 6,
+   "heading": "The Company is subject to the risks and costs of complex and changing laws and regulations worldwide.",
+   "change_type": "revised",
+   "summary": "The passage was expanded to add risks of sudden government restrictions and broader impacts on operations, beyond the original ban/delay language.",
+   "quote_now": "As a result, the Company’s products could be banned, delayed or prohibited from importation. In addition, governments have acted, and could continue to act, unilaterally and at times can impose sudden restrictions with limited or no notice in response to national-security, trade, or other policy objectives. Such actions could require the Company to suspend or exit operations, or limit the Company’s ability to offer certain products, services and technologies, in an affected country or region with little advance warning.",
+   "quote_before": "As a result, the Company’s products could be banned, delayed or prohibited from importation, which could materially adversely affect the Company’s business, reputation, results of operations, financial condition and stock price."
+  },
+  "outputs": {
+   "label": "correct",
+   "why": "sudden-restriction sentences added",
+   "labeled_by": "claude, confirmed by mihir"
+  }
+ },
+ {
+  "inputs": {
+   "ticker": "AAPL",
+   "item": 7,
+   "heading": "The technology industry, including, in some instances, the Company, is subject to intense media, political and regulatory scrutiny, which exposes the Company to increasing regulation, government investigations, legal actions and penalties.",
+   "change_type": "revised",
+   "summary": "A new sentence about possible non‑renewal of licensing arrangements was added, expanding the scope of potential adverse effects.",
+   "quote_now": "In addition, regardless of the outcome of such proceedings, these licensing arrangements may not be renewed on favorable terms upon their expiration or at all. The Company’s business, reputation, results of operations, financial condition and stock price can be materially adversely affected, individually or in the aggregate, by the outcomes of such investigations, litigation or changes to laws and regulations in the future. Changes to the Company’s business policies and practices to comply with new laws and regulations or in connection with legal proceedings can negatively impact the reputation of the Company’s products for privacy and security. Such changes can also otherwise adversely affect the experience for users of the Company’s products and services, and result in harm to the Company’s reputation, loss of competitive advantage, poor market acceptance, reduced demand, lost sales, and lower profit margins.",
+   "quote_before": "The Company’s business, results of operations, financial condition and stock price can be materially adversely affected, individually or in the aggregate, by the outcomes of such investigations, litigation or changes to laws and regulations in the future. Changes to the Company’s business practices to comply with new laws and regulations or in connection with legal proceedings can negatively impact the reputation of the Company’s products for privacy and security. Such changes in business practices can also otherwise adversely affect the experience for users of the Company’s products and services, and result in harm to the Company’s reputation, loss of competitive advantage, poor market acceptance, reduced demand for products and services, lost sales, and lower profit margins."
+  },
+  "outputs": {
+   "label": "correct",
+   "why": "licensing non-renewal sentence added",
+   "labeled_by": "claude, confirmed by mihir"
+  }
+ },
+ {
+  "inputs": {
+   "ticker": "AAPL",
+   "item": 8,
+   "heading": "The Company’s net sales, gross margins and results of operations are subject to volatility and downward pressure due to a variety of factors.",
+   "change_type": "revised",
+   "summary": "The risk description was revised to add supply‑chain constraints, rising component costs, AI investments, licensing arrangement risks and other new factors while expanding the scope to results of operations.",
+   "quote_now": "The Company’s net sales, gross margins and results of operations are subject to volatility and downward pressure due to a variety of factors, including: industry-wide supply constraints and rising costs for key components such as advanced semiconductors, memory and storage; product pricing pressures and product pricing actions that the Company takes in response to such pressures; ... investments in new business strategies, including in artificial intelligence technologies; ... changes to the Company’s licensing arrangements, whether as a result of legal proceedings, adverse regulatory developments, changes in commercial relationships or other circumstances; ... and the introduction of new products or services, including new products",
+   "quote_before": "The Company’s net sales and gross margins are subject to volatility and downward pressure due to a variety of factors, including: continued industry-wide global product pricing pressures and product pricing actions that the Company may take in response to such pressures; increased competition; ... the imposition of new or increased tariffs and other trade restrictions, their overall magnitude and duration, and retaliatory actions in response; and the introduction of new products or services, including new products"
+  },
+  "outputs": {
+   "label": "correct",
+   "why": "supply constraints, component costs, AI, licensing all in Now",
+   "labeled_by": "claude, confirmed by mihir"
+  }
+ },
+ {
+  "inputs": {
+   "ticker": "AAPL",
+   "item": 9,
+   "heading": "The Company’s business can be impacted by political events, trade and other international disputes, geopolitical tensions, conflict, terrorism, natural disasters, public health issues, industrial accidents and other business interruptions.",
+   "change_type": "revised",
+   "summary": "The description of trade restrictions now includes artificial intelligence technologies and specifies that restrictions may apply to countries where the Company generates significant revenue.",
+   "quote_now": "Restrictions on international trade, such as tariffs and other controls on imports or exports of goods, technologies, including artificial intelligence and super intelligence technologies, or data, can materially adversely affect the Company’s business and supply chain, particularly if such measures apply to countries and regions where the Company generates significant revenue or has significant supply chain operations.",
+   "quote_before": "Restrictions on international trade, such as tariffs and other controls on imports or exports of goods, technology or data, can materially adversely affect the Company’s business and supply chain. The impact can be particularly significant if these restrictive measures apply to countries and regions where the Company derives a significant portion of its revenues and/or has significant supply chain operations."
+  },
+  "outputs": {
+   "label": "claims_too_much",
+   "why": "\"countries where it generates significant revenue\" was already in Before; only the AI wording is new",
+   "labeled_by": "claude, confirmed by mihir"
+  }
+ },
+ {
+  "inputs": {
+   "ticker": "AAPL",
+   "item": 10,
+   "heading": "The Company relies on access to third-party intellectual property, which may not be available to the Company on commercially reasonable terms, or at all.",
+   "change_type": "revised",
+   "summary": "The revised passage adds exposure to litigation in addition to licensing costs.",
+   "quote_now": "Failure to obtain the right to use third-party intellectual property, or to use such intellectual property on commercially reasonable terms, can preclude the Company from selling or providing, or require the Company to modify, certain products, services or features and expose the Company to significant licensing costs and litigation, all of which can materially adversely affect the Company’s business, reputation, results of operations, financial condition and stock price.",
+   "quote_before": "Failure to obtain the right to use third-party intellectual property, or to use such intellectual property on commercially reasonable terms, can require the Company to modify certain products, services or features or preclude the Company from selling certain products or services and expose the Company to significant licensing costs, all of which can materially adversely affect the Company’s business, reputation, results of operations, financial condition and stock price."
+  },
+  "outputs": {
+   "label": "correct",
+   "why": "\"and litigation\" added",
+   "labeled_by": "claude, confirmed by mihir"
+  }
+ },
+ {
+  "inputs": {
+   "ticker": "AAPL",
+   "item": 11,
+   "heading": "Future operating results depend upon the Company’s ability to obtain components, compute capacity and storage resources in sufficient quantities and on commercially reasonable terms.",
+   "change_type": "revised",
+   "summary": "The risk statement was revised to add compute capacity and storage resources, expanding the supply‑chain risk to include AI‑related compute and storage constraints.",
+   "quote_now": "Future operating results depend upon the Company’s ability to obtain components, compute capacity and storage resources in sufficient quantities and on commercially reasonable terms.",
+   "quote_before": "Future operating results depend upon the Company’s ability to obtain components in sufficient quantities on commercially reasonable terms."
+  },
+  "outputs": {
+   "label": "correct",
+   "why": "\"compute capacity and storage\" added; reading it as AI-related is a fair interpretation, not a new fact",
+   "labeled_by": "mihir"
+  }
+ },
+ {
+  "inputs": {
+   "ticker": "AAPL",
+   "item": 12,
+   "heading": "Investment in new business strategies, commercial relationships and acquisitions could disrupt the Company’s ongoing business and present risks not originally contemplated.",
+   "change_type": "revised",
+   "summary": "The heading was revised to drop the phrase “and materially adversely affect the Company’s business, reputation, results of operations and financial condition.”",
+   "quote_now": "Investment in new business strategies, commercial relationships and acquisitions could disrupt the Company’s ongoing business and present risks not originally contemplated.",
+   "quote_before": "Investment in new business strategies, commercial relationships and acquisitions could disrupt the Company’s ongoing business, present risks not originally contemplated, and materially adversely affect the Company’s business, reputation, results of operations and financial condition."
+  },
+  "outputs": {
+   "label": "wording_only",
+   "why": "heading trimmed",
+   "labeled_by": "claude, confirmed by mihir"
+  }
+ },
+ {
+  "inputs": {
+   "ticker": "AAPL",
+   "item": 13,
+   "heading": "The Company’s products, services and technologies, including artificial intelligence technologies and features, may be affected from time to time by design and manufacturing defects.",
+   "change_type": "revised",
+   "summary": "The passage now adds specific AI-related threats such as phishing, deepfake, and vulnerability exploitation.",
+   "quote_now": "This risk increases as artificial intelligence technologies are used to produce highly targeted phishing campaigns, generate deepfake content designed to bypass authentication protocols, and identify and exploit vulnerabilities at significant scale and at a highly accelerated pace",
+   "quote_before": "In addition, the Company can be exposed to product liability claims, recalls, product replacements or modifications, write-offs of inventory, property, plant and equipment or intangible assets, and significant warranty and other expenses, including litigation costs and regulatory fines"
+  },
+  "outputs": {
+   "label": "mismatched_quotes",
+   "why": "Now = new AI phishing/deepfake sentence; Before = unrelated product-liability sentence",
+   "labeled_by": "claude, confirmed by mihir"
+  }
+ },
+ {
+  "inputs": {
+   "ticker": "MSFT",
+   "item": 1,
+   "heading": "Adverse economic or market conditions could harm our business.",
+   "change_type": "revised",
+   "summary": "The description of economic conditions was expanded to include periods of uncertainty, demand evolution, investment cycles, interest rates, FX rates and timing/mix of spending, widening the risk scope.",
+   "quote_now": "Worsening economic conditions, including inflation, recession, pandemic, or other changes in economic conditions, periods of economic uncertainty, evolution of customer demand, technology investment cycles, interest rates, foreign exchange rates, or the timing and mix of customer spending, may cause lower or delayed IT spending and adversely affect our results of operations.",
+   "quote_before": "Worsening economic conditions, including inflation, recession, pandemic, or other changes in economic conditions, may cause lower IT spending and adversely affect our results of operations."
+  },
+  "outputs": {
+   "label": "correct",
+   "why": "new factors and \"or delayed\", all in Now",
+   "labeled_by": "claude, confirmed by mihir"
+  }
+ },
+ {
+  "inputs": {
+   "ticker": "MSFT",
+   "item": 2,
+   "heading": "Catastrophic events or geopolitical conditions could disrupt our business.",
+   "change_type": "revised",
+   "summary": "The passage now includes the Middle East as a conflict zone, removes the specific mention of COVID‑19, adds the phrase “As an example,” and drops the phrase “in particular.”",
+   "quote_now": "conflicts in Ukraine and the Middle East",
+   "quote_before": "ongoing conflict in Ukraine"
+  },
+  "outputs": {
+   "label": "claims_too_much",
+   "why": "COVID-19 removal, \"As an example\", \"in particular\" not in either quote",
+   "labeled_by": "claude, confirmed by mihir"
+  }
+ },
+ {
+  "inputs": {
+   "ticker": "MSFT",
+   "item": 3,
+   "heading": "We are subject to a variety of new, existing, and evolving legal and regulatory requirements that could adversely affect our results of operations.",
+   "change_type": "revised",
+   "summary": "Potential replacement of AI Diffusion Rule now includes expanded export license conditions and updated conflict references.",
+   "quote_now": "The potential replacement of the rescinded AI Diffusion Rule, expanded export license conditions, and other potential AI-related rulemakings could adversely affect Microsoft’s business, strategy, and operations. Periods of intense diplomatic or armed conflict, such as the conflicts in Ukraine and the Middle East could continue to result in (1) new and rapidly evolving sanctions and trade restrictions, which may impair trade with sanctioned individuals and countries, and (2) negative impacts to regional trade ecosystems among our customers, partners, and us.",
+   "quote_before": "The potential replacement of the recently rescinded AI Diffusion Rule and other potential AI-related rulemakings could adversely affect Microsoft’s business, strategy, and operations. Periods of intense diplomatic or armed conflict like the ongoing conflict in Ukraine and the Israel-Hamas conflict could result in (1) new and rapidly evolving sanctions and trade restrictions, which may impair trade with sanctioned individuals and countries, and (2) negative impacts to regional trade ecosystems among our customers, partners, and us."
+  },
+  "outputs": {
+   "label": "correct",
+   "why": "export license conditions, Ukraine/Middle East",
+   "labeled_by": "claude, confirmed by mihir"
+  }
+ },
+ {
+  "inputs": {
+   "ticker": "MSFT",
+   "item": 4,
+   "heading": "Acquisitions, joint ventures, and strategic alliances could have an adverse effect on our business.",
+   "change_type": "revised",
+   "summary": "OpenAI partnership description now states a long‑term partnership instead of a specific phase announcement.",
+   "quote_now": "Additionally, we have a long-term strategic partnership with OpenAI.",
+   "quote_before": "(\"Activision Blizzard\"). In January 2023 we announced the third phase of our OpenAI strategic partnership."
+  },
+  "outputs": {
+   "label": "correct",
+   "why": "OpenAI wording (Before quote starts mid-sentence, but it is real text)",
+   "labeled_by": "claude, confirmed by mihir"
+  }
+ },
+ {
+  "inputs": {
+   "ticker": "MSFT",
+   "item": 5,
+   "heading": "Cyberattacks and security vulnerabilities could lead to reduced revenue, increased costs, liability claims, or harm to our reputation or competitive position.",
+   "change_type": "revised",
+   "summary": "The description of AI-related attack surfaces and regulatory landscape was rewritten to include more types of AI and a broader regulatory context.",
+   "quote_now": "Increasing use of AI, including models, algorithms, copilots, and autonomous or semi-autonomous agents, in our internal or third-party systems may create new attack surfaces or methods for adversaries. Our business policies and internal security controls may not keep pace with emerging threats or the evolving regulatory landscape.",
+   "quote_before": "Increasing use of generative AI models in our internal systems may create new attack surfaces or methods for adversaries. Our business policies and internal security controls may not keep pace with these changes as new threats emerge or the emerging cybersecurity regulations in jurisdictions worldwide."
+  },
+  "outputs": {
+   "label": "correct",
+   "why": "agents/copilots added",
+   "labeled_by": "claude, confirmed by mihir"
+  }
+ },
+ {
+  "inputs": {
+   "ticker": "MSFT",
+   "item": 6,
+   "heading": "We may not be able to protect information in our products and services from use by others",
+   "change_type": "revised",
+   "summary": "The passage now adds reference to increasing use of agentic AI as a factor that could limit the ability to prevent scraping.",
+   "quote_now": "Limitations on our ability to prevent third parties from scraping or gathering information or content through use of bots or other measures and using it for their own benefit due to, among other things, changes in the law, interpretations of law, or increasing use of agentic AI, could adversely affect our business, financial condition, and results of operations.",
+   "quote_before": "Changes in the law or interpretations of the law may weaken our ability to prevent third parties from scraping or gathering information or content through use of bots or other measures and using it for their own benefit which could adversely affect our business, financial condition, and results of operations."
+  },
+  "outputs": {
+   "label": "correct",
+   "why": "\"agentic AI\" added",
+   "labeled_by": "claude, confirmed by mihir"
+  }
+ },
+ {
+  "inputs": {
+   "ticker": "MSFT",
+   "item": 7,
+   "heading": "We may experience other quality problems.",
+   "change_type": "revised",
+   "summary": "The risk description removed supply‑related problems and now only mentions other quality problems.",
+   "quote_now": "We may experience other quality problems.",
+   "quote_before": "We may experience supply or quality problems."
+  },
+  "outputs": {
+   "label": "correct",
+   "why": "\"supply or\" dropped from the heading",
+   "labeled_by": "claude, confirmed by mihir"
+  }
+ },
+ {
+  "inputs": {
+   "ticker": "MSFT",
+   "item": 8,
+   "heading": "Abuse of our platforms may harm our reputation or user engagement.",
+   "change_type": "revised",
+   "summary": "The company added new regulatory and AI‑related risks for child safety and fines, expanding the scope of potential liabilities.",
+   "quote_now": "Failure to comply with these requirements may subject us to enhanced regulatory oversight, civil or criminal liability, fines and penalties, or other reputational damage, which could adversely affect our business, financial condition, and results of operations.",
+   "quote_before": "Failure to comply with content requirements may subject us to enhanced regulatory oversight, civil or criminal liability, or reputational damage, which could adversely affect our business, financial condition, and results of operations."
+  },
+  "outputs": {
+   "label": "claims_too_much",
+   "why": "\"child safety\" and \"AI-related\" not in either quote; only \"and penalties\" added",
+   "labeled_by": "claude, confirmed by mihir"
+  }
+ },
+ {
+  "inputs": {
+   "ticker": "MSFT",
+   "item": 9,
+   "heading": "Issues in the development, deployment, and use of AI may result in reputational or competitive harm or liability",
+   "change_type": "revised",
+   "summary": "The company expanded the description of AI risks, adding details about public controversy, regulatory actions, and broader societal impacts.",
+   "quote_now": "These outcomes may give rise to public controversy, societal concerns, or regulatory actions relating to human rights, privacy, employment, or other social, economic, or political issues, and could adversely affect our reputation, competitive position, business, financial condition, and results of operations.",
+   "quote_before": "Finally, if we enable or offer AI solutions that have unintended consequences, unintended usage or customization by our customers and partners, are contrary to our responsible AI policies and practices, or are otherwise controversial because of the impact on human rights, privacy, employment, or other social, economic, or political issues, our reputation, competitive position, business, financial condition, and results of operations could be adversely affected."
+  },
+  "outputs": {
+   "label": "correct",
+   "why": "public controversy / regulatory actions",
+   "labeled_by": "claude, confirmed by mihir"
+  }
+ },
+ {
+  "inputs": {
+   "ticker": "MSFT",
+   "item": 10,
+   "heading": "We may experience outages, disruptions, or capacity constraints if we fail to maintain and operate adequate infrastructure or secure the resources necessary to support it.",
+   "change_type": "revised",
+   "summary": "The wording was revised to replace “excessive outages, data losses, and disruptions of our online services” with “outages, disruptions, or capacity constraints” and to add “secure the resources necessary to support it.”",
+   "quote_now": "We may experience outages, disruptions, or capacity constraints if we fail to maintain and operate adequate infrastructure or secure the resources necessary to support it.",
+   "quote_before": "We may have excessive outages, data losses, and disruptions of our online services if we fail to maintain an adequate operations infrastructure."
+  },
+  "outputs": {
+   "label": "correct",
+   "why": "heading reworded as described",
+   "labeled_by": "claude, confirmed by mihir"
+  }
+ },
+ {
+  "inputs": {
+   "ticker": "MSFT",
+   "item": 11,
+   "heading": "Our success depends on our ability to develop, deliver, and maintain competitive cloud-based and AI products and services that achieve broad customer adoption and sustainable revenue growth.",
+   "change_type": "revised",
+   "summary": "The passage now includes new details about regulatory scrutiny, monetization, and agentic computing, and expands the list of execution areas.",
+   "quote_now": "The markets for cloud-based and AI products and services are highly dynamic, characterized by shifting customer expectations, increasing regulatory and governmental scrutiny, intense competition, and rapid technological change, such as the accelerating importance of agentic computing.",
+   "quote_before": "We are incurring significant costs to build and maintain infrastructure to support cloud-based and AI services, reducing operating margins."
+  },
+  "outputs": {
+   "label": "mismatched_quotes",
+   "why": "cost sentence vs market-dynamics sentence; \"monetization\" also unsupported",
+   "labeled_by": "claude, confirmed by mihir"
+  }
+ },
+ {
+  "inputs": {
+   "ticker": "AMZN",
+   "item": 1,
+   "heading": "The Variability in Our Retail Business Places Increased Strain on Our Operations",
+   "change_type": "added",
+   "summary": "Added mention of tariff policy changes as a cause of demand variability.",
+   "quote_now": "(including as a result of tariff policy changes)",
+   "quote_before": ""
+  },
+  "outputs": {
+   "label": "correct",
+   "why": "tariffs added",
+   "labeled_by": "claude, confirmed by mihir"
+  }
+ },
+ {
+  "inputs": {
+   "ticker": "AMZN",
+   "item": 2,
+   "heading": "The Loss of Key Senior Management Personnel or the Failure to Hire and Retain Highly Skilled and Other Personnel Could Negatively Affect Our Business",
+   "change_type": "added",
+   "summary": "Added mention of artificial intelligence and machine learning technologies in competition for technical staff.",
+   "quote_now": "(including for artificial intelligence and machine learning technologies)",
+   "quote_before": ""
+  },
+  "outputs": {
+   "label": "correct",
+   "why": "AI/ML added",
+   "labeled_by": "claude, confirmed by mihir"
+  }
+ },
+ {
+  "inputs": {
+   "ticker": "AMZN",
+   "item": 3,
+   "heading": "We Face Significant Inventory Risk",
+   "change_type": "added",
+   "summary": "Added mention of tariff policy changes as a factor in inventory risk.",
+   "quote_now": "(including as a result of tariff policy changes)",
+   "quote_before": ""
+  },
+  "outputs": {
+   "label": "correct",
+   "why": "tariffs added",
+   "labeled_by": "claude, confirmed by mihir"
+  }
+ },
+ {
+  "inputs": {
+   "ticker": "AMZN",
+   "item": 4,
+   "heading": "Our Expansion into New Products, Services, Technologies, and Geographic Regions Subjects Us to Additional Risks",
+   "change_type": "added",
+   "summary": "Added mention of automation, artificial intelligence, and machine learning technologies in newer activities.",
+   "quote_now": "(including development and adoption of automation, artificial intelligence, and machine learning technologies for customer and internal use)",
+   "quote_before": ""
+  },
+  "outputs": {
+   "label": "correct",
+   "why": "automation/AI added",
+   "labeled_by": "claude, confirmed by mihir"
+  }
+ },
+ {
+  "inputs": {
+   "ticker": "AMZN",
+   "item": 5,
+   "heading": "We Could Be Harmed by Data Loss or Other Security Incidents",
+   "change_type": "revised",
+   "summary": "Expanded third‑party technology list to include artificial intelligence technologies and other communication technologies.",
+   "quote_now": "artificial intelligence technologies, encryption and authentication technology, employee email and other communication technologies, content delivery to customers, back‑office support, and other functions.",
+   "quote_before": "employee email, content delivery to customers, back‑office support, and other functions."
+  },
+  "outputs": {
+   "label": "correct",
+   "why": "AI technologies added to the list",
+   "labeled_by": "claude, confirmed by mihir"
+  }
+ },
+ {
+  "inputs": {
+   "ticker": "AMZN",
+   "item": 6,
+   "heading": "We Experience Significant Fluctuations in Our Operating Results and Growth Rate",
+   "change_type": "added",
+   "summary": "Added detail about tariff policy changes including proposed or implemented tariffs and retaliatory actions.",
+   "quote_now": "tariff policy changes (such as tariffs proposed or implemented by the U.S. and other countries and any retaliatory actions), and similar events; and",
+   "quote_before": ""
+  },
+  "outputs": {
+   "label": "correct",
+   "why": "tariff detail added",
+   "labeled_by": "claude, confirmed by mihir"
+  }
+ },
+ {
+  "inputs": {
+   "ticker": "AMZN",
+   "item": 7,
+   "heading": "We Have a Rapidly Evolving Business Model and Our Stock Price Is Highly Volatile",
+   "change_type": "revised",
+   "summary": "Broadened the market category from internet‑related to technology‑related companies.",
+   "quote_now": "market prices for technology‑related companies in particular;",
+   "quote_before": "market prices for internet‑related companies in particular;"
+  },
+  "outputs": {
+   "label": "wording_only",
+   "why": "\"internet-related\" → \"technology-related\": same meaning, new words",
+   "labeled_by": "mihir"
+  }
+ },
+ {
+  "inputs": {
+   "ticker": "AMZN",
+   "item": 8,
+   "heading": "We Face Intense Competition",
+   "change_type": "added",
+   "summary": "Included artificial intelligence technologies in the description of competitive entry and comparison shopping.",
+   "quote_now": "the internet and other technologies including artificial intelligence facilitate competitive entry and comparison shopping, which enhances the ability of new, smaller, or lesser‑known businesses to compete against us.",
+   "quote_before": ""
+  },
+  "outputs": {
+   "label": "correct",
+   "why": "AI added",
+   "labeled_by": "claude, confirmed by mihir"
+  }
+ },
+ {
+  "inputs": {
+   "ticker": "AMZN",
+   "item": 9,
+   "heading": "Government Regulation Is Evolving and Unfavorable Changes Could Harm Our Business",
+   "change_type": "added",
+   "summary": "Added insurance to the list of government regulation exposures.",
+   "quote_now": "insurance, unencumbered internet access to our services or access to our facilities, the design and operation of websites, health, safety, and sanitation standards, the characteristics, legality, and quality of products and services, product labeling, the commercial operation of unmanned aircraft systems, healthcare,",
+   "quote_before": ""
+  },
+  "outputs": {
+   "label": "correct",
+   "why": "insurance added",
+   "labeled_by": "claude, confirmed by mihir"
+  }
+ },
+ {
+  "inputs": {
+   "ticker": "AMZN",
+   "item": 10,
+   "heading": "Our Supplier Relationships Subject Us to a Number of Risks",
+   "change_type": "revised",
+   "summary": "The risk now includes labor and trade disputes as additional causes of delivery delays.",
+   "quote_now": "labor and trade disputes",
+   "quote_before": "(including as a result of one or more supplier bankruptcies due to poor economic conditions, as a result of natural or human-caused disasters (including public health crises) or geopolitical events, or for other reasons, may result in our being unable to procure alternatives from other suppliers in a timely and efficient manner and on acceptable terms, or at all.)"
+  },
+  "outputs": {
+   "label": "mismatched_quotes",
+   "why": "\"labor and trade disputes\" was added; the Before quote is an unrelated passage",
+   "labeled_by": "claude, confirmed by mihir"
+  }
+ },
+ {
+  "inputs": {
+   "ticker": "AMZN",
+   "item": 11,
+   "heading": "Our Expansion Places a Significant Strain on our Management, Operational, Financial, and Other Resources",
+   "change_type": "revised",
+   "summary": "The expansion risk now explicitly mentions adopting artificial intelligence and machine learning technologies.",
+   "quote_now": "adopting and utilizing artificial intelligence and machine learning technologies",
+   "quote_before": "(including our technology infrastructure)"
+  },
+  "outputs": {
+   "label": "correct",
+   "why": "\"technology infrastructure\" → \"adopting and utilizing AI and ML\" read as the same slot in the list; summary matches Now",
+   "labeled_by": "mihir"
+  }
+ },
+ {
+  "inputs": {
+   "ticker": "GOOGL",
+   "item": 1,
+   "heading": "Interruption to, interference with, or failure of our complex information technology and communications systems could hurt our ability to effectively provide our products and services, which could harm our reputation, financial condition, and operating results.",
+   "change_type": "revised",
+   "summary": "Added “tariffs and non‑tariff trade barriers” to the list of risks.",
+   "quote_now": "export controls and sanctions, tariffs and non-tariff trade barriers, the effects of climate change, power and transmission availability challenges, utility outages, telecommunications failures, computer viruses, software bugs, cyber attacks, supply-chain attacks, computer denial of service attacks, phishing schemes, or other attempts to harm or access our systems.",
+   "quote_before": "export controls and sanctions, the effects of climate change (such as sea level rise, drought, flooding, heat waves, wildfires and resultant air quality effects and power shutdowns associated with wildfire prevention, and increased storm severity), power and transmission availability challenges, utility outages, telecommunications failures, computer viruses, software bugs, cyber attacks, supply-chain attacks, computer denial of service attacks, phishing schemes, or other attempts to harm or access our systems."
+  },
+  "outputs": {
+   "label": "correct",
+   "why": "tariffs added",
+   "labeled_by": "claude, confirmed by mihir"
+  }
+ },
+ {
+  "inputs": {
+   "ticker": "GOOGL",
+   "item": 2,
+   "heading": "We face, and may continue to face, intellectual property infringement or misappropriation, violation of rights of publicity, and other claims that could be costly to defend, result in significant damage awards or other costs (including indemnification awards), and limit our ability to use certain technologies.",
+   "change_type": "revised",
+   "summary": "The injunction clause was expanded to include orders limiting sales in the US or elsewhere and preventing offering features in certain jurisdictions.",
+   "quote_now": "orders limiting our ability to sell our products and services in the US or elsewhere, including by preventing us from offering certain features, functionalities, products, or services in certain jurisdictions.",
+   "quote_before": "orders limiting our ability to sell our products and services in the U.S."
+  },
+  "outputs": {
+   "label": "correct",
+   "why": "\"or elsewhere\" and feature limits added",
+   "labeled_by": "claude, confirmed by mihir"
+  }
+ },
+ {
+  "inputs": {
+   "ticker": "GOOGL",
+   "item": 3,
+   "heading": "People access our products and services through a variety of platforms and devices that continue to evolve with the advancement of technology and user preferences. If manufacturers and users do not widely adopt versions of our products and services developed for these interfaces, our business could be harmed.",
+   "change_type": "revised",
+   "summary": "The placeholder “15. Alphabet Inc.” was replaced with a statement about difficulty predicting adaptation challenges.",
+   "quote_now": "It is hard to predict the challenges we may encounter in adapting our products and services and developing competitive new products and services.",
+   "quote_before": "15. Alphabet Inc."
+  },
+  "outputs": {
+   "label": "mismatched_quotes",
+   "why": "Before = \"15. Alphabet Inc.\", a page footer (splitter bug)",
+   "labeled_by": "claude, confirmed by mihir"
+  }
+ },
+ {
+  "inputs": {
+   "ticker": "GOOGL",
+   "item": 4,
+   "heading": "We rely on highly skilled personnel and, if we are unable to retain or motivate key personnel, hire qualified personnel, or maintain and continue to adapt our corporate culture, we may not be able to grow or operate effectively.",
+   "change_type": "revised",
+   "summary": "The passage was revised to add uncertainty language and a specific reference to AI talent, and to remove references to natural disasters and pandemics.",
+   "quote_now": "Competition in our industry for qualified employees, particularly AI talent, is intense, and certain of our competitors have directly targeted, and may continue to target, our employees.",
+   "quote_before": "Competition in our industry for qualified employees is intense, and certain of our competitors have directly targeted, and may continue to target, our employees."
+  },
+  "outputs": {
+   "label": "claims_too_much",
+   "why": "\"uncertainty language\" and \"natural disasters and pandemics\" not in either quote; only \"AI talent\" is",
+   "labeled_by": "claude, confirmed by mihir"
+  }
+ },
+ {
+  "inputs": {
+   "ticker": "GOOGL",
+   "item": 5,
+   "heading": "Our business depends on strong brands, and failing to maintain and enhance our brands would hurt our ability to expand our base of users, advertisers, customers, content providers, and other partners.",
+   "change_type": "revised",
+   "summary": "The brand‑risk paragraph was revised to add a new factor about delivering age‑appropriate experiences to minors and to change wording from “negatively affected” to “harmed”.",
+   "quote_now": "Our brands have been, and may in the future be, harmed by a number of factors, including, among others, reputational issues, third‑party content shared on our platforms, data privacy and security issues and developments, issues in delivering age‑appropriate experiences to minors, and product or technical performance failures.",
+   "quote_before": "Our brands have been, and may in the future be, negatively affected by a number of factors, including, among others, reputational issues, third‑party content shared on our platforms, data privacy and security issues and developments, and product or technical performance failures."
+  },
+  "outputs": {
+   "label": "correct",
+   "why": "minors added",
+   "labeled_by": "claude, confirmed by mihir"
+  }
+ },
+ {
+  "inputs": {
+   "ticker": "GOOGL",
+   "item": 6,
+   "heading": "We face intense competition. If we do not continue to innovate and provide products and services that are useful to users, customers, and other partners, we may not remain competitive, which could harm our business, financial condition, and operating results.",
+   "change_type": "revised",
+   "summary": "The passage added a focus on AI investments, mentioning AI tools, AI enhancements, and custom TPUs.",
+   "quote_now": "To compete successfully, we must accurately anticipate technology developments and deliver innovative, relevant, and useful products, services, and technologies in a timely manner. For example, with the rise of AI in recent years, we have increasingly focused our investments in building powerful AI tools and AI enhancements to our existing products and services to better cater to our users, customers, and other partners. As our businesses evolve, the competitive pressure to innovate will encompass a wider range of products and services. We must continue to invest significant resources in technical infrastructure, including the development of our custom TPUs, and research and development, including through acquisitions, in order to enhance our technology, products, and services.",
+   "quote_before": "To compete successfully, we must accurately anticipate technology developments and deliver innovative, relevant and useful products, services, and technologies in a timely manner. As our businesses evolve, the competitive pressure to innovate will encompass a wider range of products and services. We must continue to invest significant resources in technical infrastructure and R&D, including through acquisitions, in order to enhance our technology, products, and services."
+  },
+  "outputs": {
+   "label": "correct",
+   "why": "AI tools, TPUs",
+   "labeled_by": "claude, confirmed by mihir"
+  }
+ },
+ {
+  "inputs": {
+   "ticker": "GOOGL",
+   "item": 7,
+   "heading": "Our international operations expose us to additional risks that could harm our business, reputation, financial condition, and operating results.",
+   "change_type": "revised",
+   "summary": "The anti‑corruption bullet is expanded to name the US FCPA and describe penalties, widening the scope.",
+   "quote_now": "•anti-corruption laws, such as the US Foreign Corrupt Practices Act, and other local laws prohibiting certain payments to government officials, violations of which could result in civil and criminal penalties; and",
+   "quote_before": "•anti-corruption laws, such as the U.S."
+  },
+  "outputs": {
+   "label": "claims_too_much",
+   "why": "Before quote cut at \"U.S.\" (sentence-split bug), so the FCPA mention may not be new; penalties clause is",
+   "labeled_by": "claude, confirmed by mihir"
+  }
+ },
+ {
+  "inputs": {
+   "ticker": "GOOGL",
+   "item": 8,
+   "heading": "Our intellectual property rights are valuable, and any inability to protect them could reduce the value of our products, services, and brands as well as affect our ability to compete.",
+   "change_type": "revised",
+   "summary": "The passage adds reference to future efforts and AI innovations when describing possible insufficiency of IP protection.",
+   "quote_now": "Also, the efforts we have taken and may take in the future to protect our proprietary rights, including obtaining copyright and patent protections for our important innovations, including AI innovations, may not be sufficient or effective.",
+   "quote_before": "Also, the efforts we have taken to protect our proprietary rights may not be sufficient or effective. Although we seek to obtain patent protection for our innovations, it is possible we may not be able to protect some of these innovations. Moreover, we may not have adequate patent or copyright protection for certain innovations that later turn out to be important."
+  },
+  "outputs": {
+   "label": "correct",
+   "why": "future efforts and AI innovations",
+   "labeled_by": "claude, confirmed by mihir"
+  }
+ },
+ {
+  "inputs": {
+   "ticker": "GOOGL",
+   "item": 9,
+   "heading": "Our increasing investment in new businesses, products, services, and technologies is inherently risky, and could divert management attention and harm our business, financial condition, and operating results.",
+   "change_type": "revised",
+   "summary": "The ethical and regulatory risk now uses \"could harm\" instead of \"may negatively affect\".",
+   "quote_now": "In addition, new and evolving products and services, including those that use AI, raise ethical, technological, legal, regulatory, and other challenges, which could harm our brands and demand for our products and services.",
+   "quote_before": "In addition, new and evolving products and services, including those that use AI, raise ethical, technological, legal, regulatory, and other challenges, which may negatively affect our brands and demand for our products and services."
+  },
+  "outputs": {
+   "label": "wording_only",
+   "why": "\"may negatively affect\" → \"could harm\"",
+   "labeled_by": "claude, confirmed by mihir"
+  }
+ },
+ {
+  "inputs": {
+   "ticker": "GOOGL",
+   "item": 10,
+   "heading": "We are subject to a variety of new, existing, and changing laws and regulations worldwide that could harm our business, and will likely be subject to an even broader scope of laws and regulations as we continue to expand our business.",
+   "change_type": "revised",
+   "summary": "The AI regulation discussion was updated to list additional countries, state bills, and a shift in U.S. executive order focus.",
+   "quote_now": "Various countries, including Brazil, India, Japan, South Korea, Singapore, and Vietnam, have also enacted or are considering enacting regulations focused on AI.",
+   "quote_before": "Various countries, including Brazil, India, Japan, South Korea, Singapore, and Vietnam, have also enacted or are considering enacting regulations focused on AI."
+  },
+  "outputs": {
+   "label": "claims_too_much",
+   "why": "both quotes are identical; the state bills and executive order claims are unsupported",
+   "labeled_by": "claude, confirmed by mihir"
+  }
+ },
+ {
+  "inputs": {
+   "ticker": "GOOGL",
+   "item": 11,
+   "heading": "We are and may continue to be subject to claims, lawsuits, regulatory and government inquiries and investigations, enforcement actions, consent orders, and other forms of regulatory scrutiny and legal liability, including competition matters, that could harm our business, reputation, financial condition, and operating results.",
+   "change_type": "revised",
+   "summary": "Expanded regulatory coverage to include global agencies.",
+   "quote_now": "Other regulatory agencies in the US and around the world, including competition enforcers, consumer protection agencies, and data protection authorities, have challenged and may continue to challenge our business practices and compliance with laws and regulations.",
+   "quote_before": "Other regulatory agencies in the U.S."
+  },
+  "outputs": {
+   "label": "wording_only",
+   "why": "Before was cut at \"U.S.\" (sentence-split bug); the real change is just \"U.S.\" → \"US\"",
+   "labeled_by": "mihir"
+  }
+ }
+]

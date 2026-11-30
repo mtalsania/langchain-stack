@@ -20,6 +20,8 @@ DEFAULT_MODELS = {
 # Groq's free tier allows ~30 requests/minute. Staying at 1 request every ~2.5s
 # keeps agents and eval runs from tripping 429 errors.
 _rate_limiter = InMemoryRateLimiter(requests_per_second=0.4, max_bucket_size=3)
+# Gemini's free tier is stricter (about 10 requests/minute on Flash).
+_gemini_limiter = InMemoryRateLimiter(requests_per_second=0.15, max_bucket_size=1)
 
 
 SMALL_DEFAULTS = {
@@ -29,14 +31,17 @@ SMALL_DEFAULTS = {
 }
 
 
-def get_llm(temperature: float = 0.0, small: bool = False, **kwargs) -> BaseChatModel:
+def get_llm(temperature: float = 0.0, small: bool = False, provider: str | None = None,
+            model: str | None = None, **kwargs) -> BaseChatModel:
     """The strong model by default; small=True for cheap steps (planning, extraction, eval QA).
 
     On Groq each model has its own daily token quota, so routing cheap steps to the
     small model also stretches the free tier.
     """
-    provider = os.getenv("PROVIDER", "groq").lower()
-    if small:
+    provider = (provider or os.getenv("PROVIDER", "groq")).lower()  # explicit args win (model comparisons)
+    if model:
+        pass
+    elif small:
         model = os.getenv("SMALL_MODEL") or SMALL_DEFAULTS[provider]
     else:
         model = os.getenv("MODEL") or DEFAULT_MODELS[provider]
@@ -62,7 +67,7 @@ def get_llm(temperature: float = 0.0, small: bool = False, **kwargs) -> BaseChat
         from langchain_google_genai import ChatGoogleGenerativeAI
 
         return ChatGoogleGenerativeAI(
-            model=model, temperature=temperature, rate_limiter=_rate_limiter, **kwargs
+            model=model, temperature=temperature, rate_limiter=_gemini_limiter, timeout=90, **kwargs
         )
     if provider == "ollama":
         from langchain_ollama import ChatOllama
