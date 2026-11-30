@@ -14,7 +14,7 @@ agrees with a person. So:
 
     python -m evals.risk_label_agreement                       # Groq 20b, Groq 120b, Gemini Flash
     python -m evals.risk_label_agreement groq:openai/gpt-oss-120b
-    python -m evals.risk_label_agreement --local gemini:gemini-2.5-flash   # no LangSmith
+    python -m evals.risk_label_agreement --local gemini:gemini-3.8-flash   # no LangSmith
 
 Needs GOOGLE_API_KEY in .env for the Gemini run (free key from aistudio.google.com).
 """
@@ -34,7 +34,7 @@ load_dotenv()
 
 DATA = Path(__file__).parent / "data" / "risk_change_labels.json"
 DATASET = "risk-change-labels"
-GRADERS = ["groq:openai/gpt-oss-20b", "groq:openai/gpt-oss-120b", "gemini:gemini-2.5-flash"]
+GRADERS = ["groq:openai/gpt-oss-20b", "groq:openai/gpt-oss-120b", "gemini:gemini-3.8-flash"]
 LABELS = ["correct", "claims_too_much", "mismatched_quotes", "wording_only"]
 
 GRADER_SYSTEM = """You review one claimed change between two years of a company's 10-K risk factors.
@@ -77,21 +77,30 @@ def make_grader(spec: str):
 
 # ------------------------------------------------------------ evaluators ----
 def agrees(outputs: dict, reference_outputs: dict) -> dict:
-    return {"key": "agrees", "score": float(outputs.get("label") == reference_outputs["label"])}
+    if not outputs.get("label"):  # the call failed (quota, network): no score, not a disagreement
+        return {"key": "agrees", "score": None, "comment": "no answer"}
+    return {"key": "agrees", "score": float(outputs["label"] == reference_outputs["label"])}
 
 
 def flags_problem(outputs: dict, reference_outputs: dict) -> dict:
     """Coarser: does the grader agree on whether anything is wrong at all?"""
+    if not outputs.get("label"):
+        return {"key": "flags_problem", "score": None, "comment": "no answer"}
     return {"key": "flags_problem",
             "score": float((outputs.get("label") == "correct") == (reference_outputs["label"] == "correct"))}
 
 
 # ------------------------------------------------------------------ main ----
 def _report(spec: str, pairs: list[tuple[str, str]]) -> None:
-    n = len(pairs)
-    agree = sum(p == h for p, h in pairs) / n
-    flag = sum((p == "correct") == (h == "correct") for p, h in pairs) / n
-    print(f"\n{spec}: agrees={agree:.2f}  flags_problem={flag:.2f}  (n={n})")
+    answered = [(p, h) for p, h in pairs if p != "error"]
+    n = len(answered)
+    if not n:
+        print(f"\n{spec}: no answers ({len(pairs)} errors)")
+        return
+    agree = sum(p == h for p, h in answered) / n
+    flag = sum((p == "correct") == (h == "correct") for p, h in answered) / n
+    print(f"\n{spec}: agrees={agree:.2f}  flags_problem={flag:.2f}  (answered {n} of {len(pairs)};"
+          f" errors don't count against the model)")
     conf = Counter(pairs)
     print("  you \\ model   " + "  ".join(f"{lab[:9]:>9}" for lab in LABELS + ["error"]))
     for h in LABELS:
@@ -141,7 +150,7 @@ def run_langsmith(spec: str) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("graders", nargs="*", default=GRADERS, help="provider:model, e.g. gemini:gemini-2.5-flash")
+    ap.add_argument("graders", nargs="*", default=GRADERS, help="provider:model, e.g. gemini:gemini-3.8-flash")
     ap.add_argument("--local", action="store_true", help="score locally without LangSmith")
     args = ap.parse_args(argv)
     for spec in args.graders:

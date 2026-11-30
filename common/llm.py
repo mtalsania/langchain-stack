@@ -13,7 +13,7 @@ load_dotenv()
 
 DEFAULT_MODELS = {
     "groq": "openai/gpt-oss-120b",
-    "gemini": "gemini-2.5-flash",
+    "gemini": "gemini-3.8-flash",  # 2.5 is closed to new API keys (404, 2026-11-29)
     "ollama": "qwen3:8b",
 }
 
@@ -26,7 +26,7 @@ _gemini_limiter = InMemoryRateLimiter(requests_per_second=0.15, max_bucket_size=
 
 SMALL_DEFAULTS = {
     "groq": "openai/gpt-oss-20b",
-    "gemini": "gemini-2.5-flash-lite",
+    "gemini": "gemini-3.8-flash",  # no lite model verified for new keys yet
     "ollama": "qwen3:8b",
 }
 
