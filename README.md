@@ -134,5 +134,3 @@ Free tiers only, no paid APIs. Known limits (checked 2026-11-26):
 - LangSmith Deployment and LangSmith cron jobs are paid, so scheduling (M5) runs locally.
 
 ## History
-
-The earlier e-bike demo course (fictional data) is in commit `2e5e9e7` if you want to look back at it.
