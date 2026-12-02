@@ -9,6 +9,8 @@ Code evaluators (exact):
 - quotes_verbatim:      each "changed" claim's quotes appear word for word in the right year's Item 1A
 - evidence_fits_change: revised = a quote from each year, and they differ; added = this year's quote is
                         absent from last year's Item 1A; removed = last year's quote is absent from this year's
+- quotes_related:       a "revised" claim's two quotes share most of their content words (catches
+                        "mismatched quotes", the failure your spot-check found most)
 - new_is_new:           a "new" risk's heading is absent from last year's Item 1A, and under half its text is there
 - dropped_is_dropped:   the same check the other way round
 LLM evaluator (with --judge, small model, one call per company):
@@ -40,7 +42,8 @@ load_dotenv()  # LANGSMITH_API_KEY and friends, before the LangSmith client is c
 TICKERS = ["NVDA", "AAPL", "MSFT", "AMZN", "GOOGL"]
 DATASET = "risk-factor-changes"
 PASS = 0.9
-CODE_KEYS = ["judged_coverage", "quotes_verbatim", "evidence_fits_change", "new_is_new", "dropped_is_dropped"]
+CODE_KEYS = ["judged_coverage", "quotes_verbatim", "evidence_fits_change", "quotes_related", "new_is_new",
+             "dropped_is_dropped"]
 
 
 def target(inputs: dict) -> dict:
@@ -89,6 +92,18 @@ def evidence_fits_change(outputs: dict) -> dict:
             bad.append(f"{kind}: {c['heading_now'][:60]}")
     n = len(outputs["changed"])
     return {"key": "evidence_fits_change", "score": _ratio(n - len(bad), n), "comment": "; ".join(bad)[:500]}
+
+
+def quotes_related(outputs: dict) -> dict:
+    """A 'revised' claim's two quotes must be versions of the same sentence, not two unrelated ones.
+    Calibrated on the spot-check labels (see tools.risk_matching.quotes_related)."""
+    from tools.risk_matching import RELATED_MIN, quotes_related as related
+
+    revised = [c for c in outputs["changed"] if c.get("change_type", "revised") == "revised"
+               and c["quote_now"] and c["quote_before"]]
+    bad = [c["heading_now"][:60] for c in revised if related(c["quote_now"], c["quote_before"]) < RELATED_MIN]
+    return {"key": "quotes_related", "score": _ratio(len(revised) - len(bad), len(revised)),
+            "comment": "; ".join(bad)[:500]}
 
 
 def _absent(items: list[dict], other_text: str, key: str) -> dict:
@@ -170,7 +185,7 @@ def _grade(judge, prompt: str, n: int) -> dict[int, bool]:
 
 
 def evaluators(judge: bool) -> list:
-    return [judged_coverage, quotes_verbatim, evidence_fits_change, new_is_new, dropped_is_dropped] + ([summary_supported] if judge else [])
+    return [judged_coverage, quotes_verbatim, evidence_fits_change, quotes_related, new_is_new, dropped_is_dropped] + ([summary_supported] if judge else [])
 
 
 # ------------------------------------------------------------------ main ----

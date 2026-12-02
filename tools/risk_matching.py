@@ -82,6 +82,25 @@ def contains_quote(haystack: str, quote: str) -> bool:
     return True
 
 
+_STOPWORDS = set("the a an of and or to in on for our its is are be by with that as may could can which this these "
+                 "those from we us it at any other such including also have has not".split())
+RELATED_MIN = 0.2  # calibrated on the M2 spot-check labels: every "mismatched quotes" item was below it
+
+
+def quotes_related(a: str, b: str) -> float:
+    """Share of content words the two quotes have in common (of the shorter one).
+
+    An old and a new version of the same sentence share most of their words; two unrelated
+    sentences share almost none. On the 2026-11-29 spot-check, all 6 pairs Mihir labeled
+    "mismatched quotes" scored 0.17 or less. Only 2 other pairs fell below 0.2: one he labeled
+    "claims too much" (its quotes were also unrelated) and one he judged a related rewrite (AMZN 11).
+    Every LLM grader we tried caught at most 2 of the 6.
+    """
+    x = {w for w in words(a) if w not in _STOPWORDS and len(w) > 2}
+    y = {w for w in words(b) if w not in _STOPWORDS and len(w) > 2}
+    return len(x & y) / max(1, min(len(x), len(y)))
+
+
 # ------------------------------------------------------------------ diffs ----
 @dataclass
 class Hunk:

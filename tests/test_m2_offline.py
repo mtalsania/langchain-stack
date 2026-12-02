@@ -408,3 +408,14 @@ def test_label_dataset_is_complete_and_uses_known_labels():
     assert all(r["inputs"]["summary"] and (r["inputs"]["quote_now"] or r["inputs"]["quote_before"]) for r in rows)
     assert ra.agrees({"label": "correct"}, {"label": "correct"})["score"] == 1.0
     assert ra.flags_problem({"label": "wording_only"}, {"label": "claims_too_much"})["score"] == 1.0
+
+
+def test_quotes_related_catches_every_mismatched_pair_in_the_labels():
+    """Regression test on Mihir's spot-check labels: the code check must keep catching all of them."""
+    from evals import risk_label_agreement as ra
+    from tools.risk_matching import RELATED_MIN, quotes_related
+    rows = [r for r in ra.load_rows() if r["inputs"]["quote_now"] and r["inputs"]["quote_before"]]
+    mism = [r for r in rows if r["outputs"]["label"] == "mismatched_quotes"]
+    flagged = [r for r in rows if quotes_related(r["inputs"]["quote_now"], r["inputs"]["quote_before"]) < RELATED_MIN]
+    assert len(mism) == 6 and all(r in flagged for r in mism)
+    assert len(flagged) <= 8  # few false alarms

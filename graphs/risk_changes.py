@@ -44,7 +44,8 @@ from pydantic import BaseModel, Field
 from common.llm import get_llm, structured
 from core.risk_factors import risk_sections_two_years
 from core.tickers import lookup
-from tools.risk_matching import Pair, contains_quote, match_risks, overlap, shingles
+from tools.risk_matching import (RELATED_MIN, Pair, contains_quote, match_risks, overlap, quotes_related,
+                                 shingles)
 
 BATCH_CHARS = 7000  # diff text per judge call: ~1.8K tokens in, well under Groq's 8K tokens/minute
 BATCH_PAIRS = 5
@@ -292,6 +293,11 @@ def check_evidence(v: dict, now_text: str, before_text: str, now_full: str, befo
     kind, qn, qb = v["change_type"], v["quote_now"].strip(), v["quote_before"].strip()
     if kind == "revised" and bool(qn) != bool(qb):  # one side empty: it was really an addition or a deletion
         kind = "added" if qn else "removed"
+    if kind == "revised" and qn and qb and quotes_related(qn, qb) < RELATED_MIN:
+        # Two unrelated sentences are not an old and a new version of one idea. If the new
+        # sentence is genuinely new, report it as an addition and drop the filler "before".
+        if not contains_quote(before_full, qn):
+            kind = "added"
     if kind == "added":
         qb = ""  # a "before" quote for pure additions is filler; never show it
     if kind == "removed":
@@ -309,6 +315,8 @@ def check_evidence(v: dict, now_text: str, before_text: str, now_full: str, befo
         problems.append(f"'removed' text is still in this year's 10-K: {qb[:100]!r}")
     if kind == "revised" and qn and qn.lower() == qb.lower():
         problems.append("'revised' quotes are identical")
+    if kind == "revised" and qn and qb and quotes_related(qn, qb) < RELATED_MIN:
+        problems.append("'revised' quotes are about different things (they share almost no words)")
     return {"change_type": kind, "quote_now": qn, "quote_before": qb, "quote_now_ok": now_ok, "quote_before_ok": before_ok,
             "problems": problems}
 
